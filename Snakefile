@@ -204,3 +204,4 @@ rule illustrate:
 
 
 include: "workflow/hydrogen.smk"
+include: "workflow/deposit.smk"

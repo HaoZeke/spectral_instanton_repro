@@ -1,0 +1,19 @@
+{
+  "version": "v1.0.0",
+  "name": "spectral-instanton-repro",
+  "dataset": "rgoswami/spectral-instanton-repro",
+  "solver": "HaoZeke/spectral-instanton",
+  "workflow": "HaoZeke/spectral_instanton_repro",
+  "doi": "10.5281/zenodo.25122920",
+  "additional_checks": [
+    "results/checks/acquisition.txt",
+    "results/checks/cbe.json",
+    "results/checks/eckart.json",
+    "results/checks/h3-empirical.json",
+    "results/checks/h3-recorded.json",
+    "results/checks/half-shift-coarse.json",
+    "results/checks/half-shift.json",
+    "results/checks/records.json",
+    "results/checks/worked-eckart.json"
+  ]
+}

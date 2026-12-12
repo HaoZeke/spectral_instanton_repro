@@ -5,12 +5,13 @@ from pathlib import Path
 import sys
 
 
-def manifest():
-    rows = Path("config/records.sha256").read_text().splitlines()
+def manifest(index="config/records.sha256"):
+    rows = Path(index).read_text().splitlines()
     entries = {}
     for line in rows:
         digest, name = line.split("  ", 1)
-        if name in entries or Path(name).is_absolute() or ".." in Path(name).parts:
+        if (not name or name in entries or Path(name).is_absolute() or ".." in Path(name).parts
+                or len(digest) != 64 or set(digest).difference("0123456789abcdef")):
             raise ValueError(f"invalid record path {name!r}")
         entries[name] = digest
     if not entries:

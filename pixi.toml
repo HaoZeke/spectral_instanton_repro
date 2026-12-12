@@ -10,6 +10,7 @@ version = "1.0.0"
 [tasks]
 smoke = "snakemake --cores 1 smoke"
 fetch = "snakemake --cores 1 fetch"
+software = "snakemake --cores 1 software"
 full = "snakemake --cores 2 full"
 test = "snakemake --cores 2 test"
 archive = "snakemake --cores 2 archive"

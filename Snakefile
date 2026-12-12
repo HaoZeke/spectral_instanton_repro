@@ -35,6 +35,15 @@ rule fetch:
         PY + "workflow/records.py fetch"
 
 
+rule software:
+    """Read the selected blobs from a local tagged checkout, or verify an unpacked archive."""
+    input:
+        "workflow/software.py", "workflow/records.py", "config/software.json",
+        "config/software.sha256"
+    shell:
+        PY + "workflow/software.py fetch"
+
+
 rule verify_records:
     input:
         "workflow/records.py", MANIFEST, RECORDS

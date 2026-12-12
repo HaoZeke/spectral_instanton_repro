@@ -9,6 +9,7 @@ from scipy.integrate import simpson
 from scipy.special import erfcx, ndtr
 
 from audit import check, close, read
+import energy
 
 INPUT = Path("records/data/records/cbe-checks")
 CHECKS = Path("results/checks")
@@ -183,10 +184,11 @@ def rates():
             close(current, expected, "repeat partial sum", rtol=1e-11)
             row[f"n{n}"] = current/quantum
         e = record("energy/cbe-energy-convergence")[t]
-        close(e["kappa_thermal"]*tst/quantum, e["ratio_quantum"], "thermal integral",
+        integral = energy.verify(int(t), e)
+        close(integral*tst/quantum, e["ratio_quantum"], "thermal integral",
               rtol=2e-10)
         check(abs(e["identity_residual"]) < 1e-9, "integration by parts")
-        row["energy"] = e["rate"]/quantum
+        row["energy"] = integral*tst/quantum
         for key in ("first","n2","n3","n4","energy","conventional"):
             MACROS[f"{key}{t}"] = f"{row[key]:.4f}"
         rows.append(row)

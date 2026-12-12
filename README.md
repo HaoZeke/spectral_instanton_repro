@@ -7,7 +7,7 @@ This is the numerical companion to *Dealiased and chirped cosine instantons with
 Use [Pixi](https://pixi.sh/) 0.86 or newer on x86-64 Linux. The lockfile fixes Python, Snakemake, the numerical libraries and the Fortran compiler. Work from the directory containing the Snakefile.
 
 ```console
-pixi run --locked smoke
+pixi run --locked snakemake --cores 1 --forceall smoke
 cat results/checks/eckart.json
 ```
 
@@ -20,8 +20,10 @@ Use the [workflow](https://github.com/HaoZeke/spectral_instanton_repro) and the 
 ```console
 sha256sum --quiet -c SHA256SUMS
 pixi run --locked software
-pixi run --locked full
+pixi run --locked snakemake --cores 2 --forceall full
 ```
+
+The archive includes an Eckart scan computed on an AMD EPYC processor. `--forceall` regenerates both the separate scans and the two-dimensional grid on your processor. This keeps roundoff differences between linear algebra kernels out of the comparison at shared grid points. The checksums refer to the supplied files, so verify them before regenerating outputs.
 
 For a Git checkout, fetch the inputs instead. The workflow verifies each of the 457 files against `config/records.sha256`. Access to a restricted dataset requires a Hugging Face login with read permission.
 
@@ -67,7 +69,7 @@ The compiled calculations use Cargo with the Rust 1.89.0 toolchain specified in 
 | `pixi run --locked snakemake --cores 2 hydrogen_grid` | Recompute the collinear electronic grid with PySCF 2.15.1, recording convergence retries, spin and the fixed asymptotic entries. This requires access to the Python wheels. |
 | `pixi run --locked snakemake --cores 1 presub11_bench_d_ipi_lean` | Repeat the six-cycle timing protocol. Set `IPI` to a local i-PI 3.3.1 checkout and `BENCH_CORE` to an allocated core. |
 
-Recomputed solver measurements go into `results/fresh/`. The hydrogen grid and timing scratch data go into `build/`. The measured inputs under `records/` and `measurements/` stay unchanged. For explicit control over resources, run `pixi run --locked snakemake --profile profiles/local full`. The Terra and Elja profiles specify resources inside a scheduler allocation. They do not request the allocation.
+Recomputed solver measurements go into `results/fresh/`. The hydrogen grid and timing scratch data go into `build/`. The measured inputs under `records/` and `measurements/` stay unchanged. For explicit control over resources, run `pixi run --locked snakemake --profile profiles/local --forceall full`. The Terra and Elja profiles specify resources inside a scheduler allocation. They do not request the allocation.
 
 ## Formal and numerical checks
 

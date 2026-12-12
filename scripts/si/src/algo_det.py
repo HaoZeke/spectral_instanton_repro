@@ -204,7 +204,16 @@ def gelfand_yaglom_log_ratio(samples, beta, primed=True, nsteps=128, nsteps_max=
     ratio = None
     distance = None
     while True:
-        monodromy, derivative = _monodromy_on_grid(samples, beta, steps)
+        # On long periods growing solutions can exceed double precision.
+        # Reject the propagation at the first nonfinite stage. The molecular
+        # estimator can still evaluate the determinant in the Fourier basis.
+        try:
+            with np.errstate(over="raise", invalid="raise"):
+                monodromy, derivative = _monodromy_on_grid(samples, beta, steps)
+        except FloatingPointError as exc:
+            raise np.linalg.LinAlgError("nonfinite monodromy propagation") from exc
+        if not (np.isfinite(monodromy).all() and np.isfinite(derivative).all()):
+            raise np.linalg.LinAlgError("nonfinite monodromy propagation")
         distance = float(np.min(np.abs(np.linalg.eigvals(monodromy) - 1.0)))
         if primed:
             value = _det_derivative(monodromy, derivative)

@@ -13,6 +13,7 @@ fetch = "snakemake --cores 1 fetch"
 software = "snakemake --cores 1 software"
 full = "snakemake --cores 2 full"
 test = "snakemake --cores 2 test"
+compiled = "snakemake --cores 4 call_switches"
 archive = "snakemake --cores 2 archive"
 
 [dependencies]

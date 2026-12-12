@@ -205,3 +205,16 @@ rule illustrate:
 
 include: "workflow/hydrogen.smk"
 include: "workflow/deposit.smk"
+
+
+rule call_switches:
+    """Build the frozen Rust driver and compare each measured switch profile with the rings."""
+    input:
+        "workflow/compiled.py", "workflow/audit.py", "workflow/software.py",
+        "config/software.sha256", "scripts/si/call_switches/main.rs",
+        "results/checks/records.json", SOFTWARE_FILES
+    output:
+        "results/fresh/call_switches_profile.txt", "results/fresh/call_switches.json"
+    threads: 4
+    shell:
+        "CARGO_BUILD_JOBS={threads} " + PY + "workflow/compiled.py {output:q}"

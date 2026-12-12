@@ -95,8 +95,8 @@ def cbe(doc):
     return output
 
 
-def switches(ref):
-    profile = Path("records/benchmarks/elja/call_switches_profile.txt").read_text().splitlines()
+def switches(ref, source="records/benchmarks/elja/call_switches_profile.txt"):
+    profile = Path(source).read_text().splitlines()
     driver = Path("scripts/si/call_switches/main.rs").read_bytes()
     check("driver_sha256=" + hashlib.sha256(driver).hexdigest() in profile, "driver mismatch")
     cases = {}

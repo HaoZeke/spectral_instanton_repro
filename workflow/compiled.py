@@ -43,7 +43,7 @@ def compiler_environment(root, env, task):
     return env
 
 
-def build(root, sources, tag):
+def build(root, sources, tag, driver=Path("scripts/si/call_switches/main.rs")):
     """Build the driver as a Cargo example in a private copy of the exact source tag."""
     env = compiler_environment(root, os.environ.copy(), "profile-" + tag)
     prefix = Path(RELEASES[tag])
@@ -55,7 +55,6 @@ def build(root, sources, tag):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path("Software") / rel, dest)
     crate = root / "spectral-instanton/crates/spectral-instanton"
-    driver = Path("scripts/si/call_switches/main.rs")
     shutil.copyfile(driver, crate / "examples/call_switches.rs")
     command = ["cargo", "build", "--locked", "--release", "--features", "cbe-surface",
                "--example", "call_switches", "--message-format", "json-render-diagnostics"]
@@ -72,15 +71,15 @@ def build(root, sources, tag):
     return binary, library, crate / "testdata/cbe_saddle_x.f64", env
 
 
-def profile(tag, temperatures, output):
+def profile(tag, temperatures, output, *, driver=Path("scripts/si/call_switches/main.rs"),
+            options=("t", "i", "r", "ri")):
     inventory = manifest("config/software.sha256")
     verify_software(inventory)
     with tempfile.TemporaryDirectory(dir="build") as directory:
-        binary, library, saddle, env = build(Path(directory).resolve(), inventory, tag)
+        binary, library, saddle, env = build(Path(directory).resolve(), inventory, tag, driver)
         env["RAYON_NUM_THREADS"] = "1"
         core = min(os.sched_getaffinity(0))
         os.sched_setaffinity(0, {core})
-        driver = Path("scripts/si/call_switches/main.rs")
         lines = [
             f"solver_tag={tag} core={core}",
             next((line for line in Path("/proc/cpuinfo").read_text().splitlines()
@@ -92,15 +91,17 @@ def profile(tag, temperatures, output):
         ]
         times = {}
         for repeat in range(1, 4):
-            run = subprocess.run([binary, library, saddle, ",".join(temperatures), "t,i,r,ri"], env=env,
+            run = subprocess.run([binary, library, saddle, ",".join(temperatures), ",".join(options)], env=env,
                                  text=True, stdout=subprocess.PIPE, check=True)
             rows = [s for s in run.stdout.splitlines() if s.startswith("CALL_SWITCHES ")]
-            check(len(rows) == 4 * len(temperatures), "incomplete switch trial")
+            check(len(rows) == len(options) * len(temperatures), "incomplete switch trial")
             for row in rows:
                 lines.append(f"rep={repeat} {row}")
                 info = dict(item.split("=", 1) for item in row.split()[1:])
                 check("error" not in info, row)
                 name = f'{info["T"]}/interp={info["interp"]}/root={info["root"]}'
+                if "secant" in info:
+                    name += f'/secant={info["secant"]}/carry={info["carry"]}'
                 times.setdefault(name, []).append(float(info["wall"]))
     output.write_text("\n".join(lines) + "\n")
     return times

@@ -38,7 +38,7 @@ def main(action):
 
         snapshot_download(
             repo_id="rgoswami/spectral-instanton-repro", repo_type="dataset",
-            revision="v1.0.1", local_dir="records", allow_patterns=list(entries),
+            revision="v1.0.2", local_dir="records", allow_patterns=list(entries),
         )
         verify(entries)
     elif action == "verify":

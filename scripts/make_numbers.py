@@ -1580,6 +1580,35 @@ def call_switches_numbers():
     put("comp.cbe150.rootInterpOverLadder", f"{int(both['equivalents']) / ladder_calls:.3f}")
 
 
+def call_carry_numbers():
+    """Compare the verified four-option calculation with the three i-PI rings."""
+    import json
+    import re
+
+    summary = json.loads((ROOT / "results/checks/carry.json").read_text())
+    cases = summary["cases"]
+    nums = (ROOT / "results/snellius-nums.tex").read_text()
+    reference = re.search(r"comp\.cbe150\.ipiLadderGrads}{([\d,]+)}", nums)
+    ladder = int(reference[1].replace(",", ""))
+    best = cases["150/irsc"]
+    calls = best["equivalents"]
+    assert calls < ladder and abs(best["relative_error"]) < best["estimate"]
+    assert cases["300/ic"]["equivalents"] == cases["300/i"]["equivalents"]
+    record = (ROOT / "records/benchmarks/elja/call_carry_profile.txt").read_text()
+    put("comp.carry.commit", re.search(r"si_commit=([0-9a-f]{40})", record)[1][:7])
+    put("comp.cbe150.carryGrads", f"{calls:,}")
+    put("comp.cbe150.carryDefaultGrads", f"{cases['150/t']['equivalents']:,}")
+    put("comp.cbe150.carrySec", f"{best['median_seconds']:.2f}")
+    put("comp.cbe150.carryErr", sci(best["relative_error"], 2, sign=True))
+    put("comp.cbe150.carryBar", sci(best["estimate"], 2))
+    put("comp.cbe150.carryOverLadder", f"{calls / ladder:.3f}")
+    put("comp.cbe150.carryBelowLadderPct", f"{100 * (1 - calls / ladder):.0f}")
+    for t in ("300", "200", "100"):
+        put(f"comp.cbe{t}.carryGrads", f"{cases[t + '/irsc']['equivalents']:,}")
+        if t != "300":
+            put(f"comp.cbe{t}.carryDefaultGrads", f"{cases[t + '/t']['equivalents']:,}")
+
+
 def family_inversion_numbers():
     """Inverted-barrier transmission beside G on the benchmark families."""
     import math
@@ -3124,6 +3153,7 @@ def main():
     hill_interpolation_numbers()
     matched_error_numbers()
     call_switches_numbers()
+    call_carry_numbers()
     goswami_headtohead_numbers()
     family_inversion_numbers()
     fluctuation_factor_numbers()

@@ -5,7 +5,7 @@ channels = ["conda-forge"]
 description = "Reproduce the spectral instanton benchmarks and publication figures"
 name = "spectral_instanton_repro"
 platforms = ["linux-64"]
-version = "1.0.1"
+version = "1.0.2"
 
 [tasks]
 smoke = "snakemake --cores 1 smoke"

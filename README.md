@@ -15,7 +15,7 @@ The example solves for a periodic orbit on the symmetric Eckart barrier at twice
 
 ## Reproduce the article
 
-Use the [workflow](https://github.com/HaoZeke/spectral_instanton_repro) and the [benchmark dataset](https://huggingface.co/datasets/rgoswami/spectral-instanton-repro) at `v1.0.1`. The numerical archive is identified by [10.5281/zenodo.25122920](https://doi.org/10.5281/zenodo.25122920). From the unpacked archive, first verify all supplied files, then regenerate the numerical outputs.
+Use the [workflow](https://github.com/HaoZeke/spectral_instanton_repro) and the [benchmark dataset](https://huggingface.co/datasets/rgoswami/spectral-instanton-repro) at `v1.0.2`. The numerical archive is identified by [10.5281/zenodo.25122920](https://doi.org/10.5281/zenodo.25122920). From the unpacked archive, first verify all supplied files, then regenerate the numerical outputs.
 
 ```console
 sha256sum --quiet -c SHA256SUMS
@@ -25,10 +25,10 @@ pixi run --locked snakemake --cores 2 --forceall full
 
 The archive includes an Eckart scan computed on an AMD EPYC processor. `--forceall` regenerates both the separate scans and the two-dimensional grid on your processor. This keeps roundoff differences between linear algebra kernels out of the comparison at shared grid points. The checksums refer to the supplied files, so verify them before regenerating outputs.
 
-For a Git checkout, fetch the inputs instead. The workflow verifies each of the 457 files against `config/records.sha256`. Access to a restricted dataset requires a Hugging Face login with read permission.
+For a Git checkout, fetch the inputs instead. The workflow verifies each of the 458 files against `config/records.sha256`. Access to a restricted dataset requires a Hugging Face login with read permission.
 
 ```console
-git clone --branch v1.0.1 https://github.com/HaoZeke/spectral_instanton_repro.git
+git clone --branch v1.0.2 https://github.com/HaoZeke/spectral_instanton_repro.git
 cd spectral_instanton_repro
 pixi run --locked fetch
 pixi run --locked full
@@ -63,11 +63,14 @@ The compiled calculations use Cargo with the Rust 1.89.0 toolchain specified in 
 | Command | Calculation |
 | --- | --- |
 | `pixi run --locked compiled` | Repeat eight methane cases at `jcp-2026.1`, twelve at `jcp-2026.2`, and the four coupled-well calculations at `v0.11.0`. |
+| `pixi run --locked snakemake --cores 8 carry_solver` | Recompute ten combinations of four derivative options at 100, 150, 200 and 300 K with `jcp-2026.3`, three times each. |
 | `pixi run --locked compiler-check` | Compare the matched and nominal inverse-temperature calculations using Rust 1.89.0 and 1.100.1. |
 | `pixi run --locked proofs` | Build the Lean library and check the axioms of all 107 named theorems and lemmas. |
 | `pixi run --locked rings` | Build the independent ring solver at `v0.7.0` and run three convergence studies up to 16,384 beads at 100, 150 and 300 K. |
 | `pixi run --locked snakemake --cores 2 hydrogen_grid` | Recompute the collinear electronic grid with PySCF 2.15.1, recording convergence retries, spin and the fixed asymptotic entries. This requires access to the Python wheels. |
 | `pixi run --locked snakemake --cores 1 presub11_bench_d_ipi_lean` | Repeat the six-cycle timing protocol. Set `IPI` to a local i-PI 3.3.1 checkout and `BENCH_CORE` to an allocated core. |
+
+At 150 K, the measured combination of curvature interpolation, continuation prediction, secant updates and chord Hessian reuse takes 8,280 forces and 6,421 Hessian-vector products. Counting a product as two gradients gives 21,122 gradient equivalents. The three i-PI rings use 23,008 gradients. The record in `records/benchmarks/elja/call_carry_profile.txt` used Rust 1.95.0 on one Xeon Gold 6248R core. Use `RUSTUP_TOOLCHAIN=1.95.0` with the `carry_solver` command for this compiler. The recorded times and counts are kept separate from fresh results. The reference checks at 150 and 300 K use the extrapolated bead intervals.
 
 Recomputed solver measurements go into `results/fresh/`. The hydrogen grid and timing scratch data go into `build/`. The measured inputs under `records/` and `measurements/` stay unchanged. For explicit control over resources, run `pixi run --locked snakemake --profile profiles/local --forceall full`. The Terra and Elja profiles specify resources inside a scheduler allocation. They do not request the allocation.
 

@@ -96,10 +96,22 @@ rule packed:
         PY + "{input[0]:q}"
 
 
+rule check_carry:
+    """Verify all 120 derivative measurements and the two independent references."""
+    input:
+        "workflow/carry.py", "workflow/compiled.py", "workflow/audit.py",
+        "workflow/software.py", "workflow/records.py", "config/software.json",
+        "scripts/si/call_carry/main.rs", "build/verified.json", "results/checks/records.json"
+    output:
+        "results/checks/carry.json"
+    shell:
+        PY + "{input[0]:q} record {output:q}"
+
+
 rule numbers:
     input:
         NUMERIC, "CONSTANTS.tsv", "build/verified.json", "results/snellius-nums.tex",
-        "results/checks/records.json", COMMON
+        "results/checks/records.json", "results/checks/carry.json", COMMON
     output:
         PRODUCTS["numbers"]
     shell:
@@ -306,6 +318,20 @@ rule modes:
         PRODUCTS["modes"]
     shell:
         PY + "{input[0]:q}"
+
+
+rule carry_solver:
+    """Repeat the ten continuation, interpolation, secant and Hessian configurations."""
+    input:
+        "workflow/carry.py", "workflow/compiled.py", "workflow/audit.py",
+        "workflow/software.py", "workflow/records.py", "config/software.json",
+        "config/software.sha256", "scripts/si/call_carry/main.rs",
+        "results/checks/records.json", "results/checks/carry.json", SOFTWARE_FILES
+    output:
+        summary="results/fresh/carry-profile.json", rows="results/fresh/carry-profile.txt"
+    threads: 8
+    shell:
+        "CARGO_BUILD_JOBS={threads} " + PY + "{input[0]:q} repeat {output.summary:q}"
 
 
 rule corrected_solver:

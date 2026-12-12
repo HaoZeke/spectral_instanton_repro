@@ -95,7 +95,7 @@ def analytic_step():
 
 
 def cbe_library():
-    path = REPO / "scripts" / "si" / "src" / "libcbe.so"
+    path = REPO / "build" / "pes" / "libcbe.so"
     if not path.is_file():
         raise RuntimeError("libcbe.so is not built")
     return path

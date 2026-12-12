@@ -134,3 +134,41 @@ rule borane:
         "cp {input.illustrations:q} results/figures/"
 
 include: "workflow/cbe.smk"
+
+rule stark_werner:
+    """Check the external surface at its published digests and compile it for the tests."""
+    input:
+        "workflow/stark_werner.py", "scripts/si/pes/wrap_sw.f90"
+    output:
+        "build/pes/libfh2sw.so"
+    shell:
+        PY + "{input[0]:q} && "
+        "x86_64-conda-linux-gnu-gfortran -O2 -fPIC -shared -ffixed-line-length-none "
+        "-std=legacy build/pes/sw.f build/pes/prepot.f {input[1]:q} -o {output:q}"
+
+
+rule test:
+    """Run the numerical tests, including the two external surface adapters."""
+    input:
+        "workflow/test.py", "build/verified.json", CBE_LIB, "build/pes/libfh2sw.so",
+        "Software/spectral-instanton/crates/spectral-instanton/tests/resurgence_hvp.rs"
+    shell:
+        PY + "{input[0]:q}"
+
+
+rule presub11_bench_d_ipi_lean:
+    """Repeat the six-cycle memory-lean timing protocol with a supplied i-PI checkout."""
+    input:
+        script="scripts/si/src/bench_presub11_lean.py",
+        surface=CBE_LIB,
+        verified="build/verified.json"
+    output:
+        samples="build/presub11-bench-d-ipi-lean/samples.jsonl",
+        summary="build/presub11-bench-d-ipi-lean/summary.json"
+    params:
+        scratch="build/presub11-bench-d-ipi-lean/scratch"
+    shell:
+        "mkdir -p {params.scratch:q} && PYTHONPATH=scripts/si/src " + PY +
+        "scripts/si/src/bench_presub11_lean.py --ipi-root \"${{IPI:?}}\" "
+        "--scratch {params.scratch:q} --samples-output {output.samples:q} "
+        "--summary-output {output.summary:q} --core \"${{BENCH_CORE:-0}}\" --cycles 6"

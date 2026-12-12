@@ -894,3 +894,5 @@ tmbootpicker.efi
 !**/testdata/**
 
 /scripts/si/data/*.npz
+/lean/.lake/
+/dist/

@@ -299,3 +299,16 @@ rule precision:
         PRODUCTS["precision"]
     shell:
         PY + "{input[0]:q}"
+
+
+rule proofs:
+    """Check all named action lemmata and their transitive Lean axioms."""
+    input:
+        "workflow/proofs.py", "lean/lakefile.toml", "lean/lake-manifest.json",
+        "lean/lean-toolchain", "lean/InstantonAction.lean", "lean/scripts/PrintAxioms.lean",
+        sorted(map(str, Path("lean/InstantonAction").glob("*.lean")))
+    output:
+        "results/fresh/proofs.json"
+    threads: 4
+    shell:
+        "LEAN_NUM_THREADS={threads} MATHLIB_NO_CACHE_ON_UPDATE=1 " + PY + "workflow/proofs.py"

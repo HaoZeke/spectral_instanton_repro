@@ -14,6 +14,7 @@ software = "snakemake --cores 1 software"
 full = "snakemake --cores 2 full"
 test = "snakemake --cores 2 test"
 compiled = "snakemake --cores 4 call_switches coupled_solver corrected_solver"
+proofs = "snakemake --cores 4 proofs"
 rings = "snakemake --cores 16 jet_rings"
 archive = "snakemake --cores 2 archive"
 

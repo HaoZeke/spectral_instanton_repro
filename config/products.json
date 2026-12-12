@@ -91,7 +91,9 @@
   "borane": [
     "results/figures/borane-costs.pdf",
     "results/figures/borane-rates.pdf",
-    "results/figures/borane-saddle-mode.png"
+    "results/figures/borane-saddle-mode.png",
+    "results/csv/borane-comparison.csv",
+    "results/csv/borane-effort.csv"
   ],
   "matched_plot": [
     "results/figures/fig-h2h-matched.pdf"

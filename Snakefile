@@ -136,12 +136,12 @@ rule plots:
 
 rule borane:
     input:
-        validated="build/verified.json",
-        illustrations=["records/inputs/borane/" + Path(p).name for p in PRODUCTS["borane"]]
+        "scripts/borane.py", "scripts/illustrate.py", "build/verified.json", COMMON,
+        "records/inputs/borane/borane-saddle-mode.png"
     output:
         PRODUCTS["borane"]
     shell:
-        "cp {input.illustrations:q} results/figures/"
+        PY + "{input[0]:q}"
 
 include: "workflow/cbe.smk"
 

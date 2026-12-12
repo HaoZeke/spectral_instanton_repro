@@ -1975,7 +1975,7 @@ def borane_numbers():
         x_ref, spectral_rate = curve(method)
         matches = np.isclose(1000 / comparison["temperature_K"][:, None], x_ref, rtol=1e-13, atol=0)
         li_row, spectral_row = np.nonzero(matches)
-        gap = 100 * np.abs(np.expm1(np.log(10) * (native[li_row] - spectral_rate[spectral_row])))
+        gap = 100 * np.abs(np.expm1(np.log(10) * (spectral_rate[spectral_row] - fine[li_row])))
         put(f"borane.cross.{label}Count", str(len(gap)))
         put(f"borane.cross.{label}", f"{max(gap):.2f}")
     with (DATA / "borane-continuation-ring-residuals.csv").open() as handle:

@@ -32,7 +32,7 @@ pixi run --locked fetch
 pixi run --locked full
 ```
 
-`full` evaluates the Eckart example at 156 pairs of cutoffs, compiles the bundled CBE surface, computes the methane checks and fits both hydrogen exchange models. It parses the stored benchmark records and regenerates the publication figures, numerical tables and values. It writes into `results/`. Figures use vector graphics wherever possible. The borane figures and saddle image come directly from the independent electronic-structure benchmark.
+`full` evaluates the Eckart example at 156 pairs of cutoffs, compiles the bundled CBE surface, computes the methane checks and fits both hydrogen exchange models. It parses the stored benchmark records and regenerates the publication figures, numerical tables and values. It writes into `results/`. Figures use vector graphics wherever possible. The borane rate and cost figures combine the independent starts with all twenty native continuation levels. The original benchmark figures and saddle image are preserved in `records/inputs/borane/`.
 
 | Output | How to read it |
 | --- | --- |
@@ -43,6 +43,7 @@ pixi run --locked full
 | `checks/action.txt` and `checks/gamma2.txt` | Interval calculations at 50 decimal digits and independent high-precision reference calculations. |
 | `checks/response.json` | Separate diagnostics for the gradient convention, signed half-period response, local integrals, repetitions of the orbit and a finite energy window. |
 | `csv/cbe-rate-ratios.csv` | Rates divided by the corresponding quantum dynamics value on the same surface. Agreement of two instanton discretizations tests a different question. |
+| `csv/borane-comparison.csv` and `csv/borane-effort.csv` | Rate differences use the 64-bead i-PI reference at the same temperature. The effort summary includes both returned rates and unsuccessful attempts. |
 | `csv/coupled-beta.csv` | Comparison at nominal temperature and at equal inverse temperature. The two Boltzmann constants differ by about 1.15 parts per million. |
 | `csv/h3-sensitivity.csv` | Sensitivity of the relaxed-path WKB calculation to the energy grid and to the Gaussian process fit. Two-dimensional instantons are reported separately. |
 | `tables/`, `csv/` and `figures/` | Table bodies, numerical series and figures. The root of `results/` also contains the numerical macros read by the article. |

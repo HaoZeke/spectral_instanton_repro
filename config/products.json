@@ -126,5 +126,10 @@
   "coupled": [
     "results/coupled.tex",
     "results/csv/coupled-beta.csv"
+  ],
+  "modes": [
+    "results/figures/fig-modes.pdf",
+    "results/checks/eckart-modes.json",
+    "results/csv/eckart-modes.csv"
   ]
 }

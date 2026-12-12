@@ -261,3 +261,13 @@ rule ring_trial:
     threads: 16
     shell:
         "CARGO_BUILD_JOBS={threads} " + PY + "{input[0]:q} {output:q} {wildcards.trial:q}"
+
+
+rule modes:
+    """Compare the low Hill eigenvalues to finite differences on the same path."""
+    input:
+        "scripts/eckart_modes.py", "results/checks/worked-eckart.json", COMMON
+    output:
+        PRODUCTS["modes"]
+    shell:
+        PY + "{input[0]:q}"

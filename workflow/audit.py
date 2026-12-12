@@ -99,22 +99,39 @@ def switches(ref, source="records/benchmarks/elja/call_switches_profile.txt"):
     profile = Path(source).read_text().splitlines()
     driver = Path("scripts/si/call_switches/main.rs").read_bytes()
     check("driver_sha256=" + hashlib.sha256(driver).hexdigest() in profile, "driver mismatch")
-    cases = {}
+    cases, repeats = {}, {}
+    flags = ("false", "true")
+    expected = {f"{t}/interp={i}/root={r}" for t in ref for i in flags for r in flags}
     for line in profile:
         if " CALL_SWITCHES " not in line:
             continue
         r = dict(item.split("=", 1) for item in line.split() if "=" in item)
+        check("error" not in r and r["T"] in ref, "invalid switch trial")
+        check(int(r["forces"]) > 0 and int(r["hvps"]) > 0, "missing force or product")
+        check(math.isfinite(float(r["bar"])) and 0 < float(r["bar"]), "missing error estimate")
+        check(math.isfinite(float(r["wall"])) and float(r["wall"]) > 0, "invalid timing")
         equiv = int(r["forces"]) + 2 * int(r["hvps"])
         check(equiv == int(r["equivalents"]), "gradient-equivalent count")
         t = r["T"]
         delta = float(r["ln_kappa"]) - math.log(ref[t]["midpoint"])
-        close(delta, float(r["gap"]), "printed switch difference", atol=5e-13, rtol=5e-4)
+        if t in ("300", "150"):
+            close(delta, float(r["gap"]), "printed switch difference", atol=5e-13, rtol=5e-4)
+        else:
+            # The frozen two-temperature driver has no independent reference at 100 K.
+            check(t == "100" and math.isnan(float(r["gap"])), "unknown comparison")
+        check(math.isfinite(delta), "invalid tunneling factor")
         rel = math.expm1(delta)
         key = f'{t}/interp={r["interp"]}/root={r["root"]}'
-        row = dict(equivalents=equiv, relative_error=rel,
+        trials = repeats.setdefault(key, set())
+        check(r["rep"] in ("1", "2", "3") and r["rep"] not in trials, f"invalid repeat {key}")
+        trials.add(r["rep"])
+        row = dict(equivalents=equiv, forces=int(r["forces"]), hvps=int(r["hvps"]),
+                   log_kappa=float(r["ln_kappa"]), estimate=float(r["bar"]), k=int(r["k"]),
+                   relative_error=rel,
                    passes=abs(rel) + ref[t]["relative_half_width"] <= 1e-7)
         check(row == cases.setdefault(key, row), f"inconsistent repeats for {key}")
-    check(len(cases) == 8, "incomplete switch profile")
+    check(cases.keys() == expected and all(len(rs) == 3 for rs in repeats.values()),
+          "incomplete switch profile")
     return cases
 
 

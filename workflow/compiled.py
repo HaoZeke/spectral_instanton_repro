@@ -11,7 +11,10 @@ import tempfile
 
 from audit import check, switches
 from records import manifest
-from software import check as verify_software
+from software import RELEASES, check as verify_software
+
+
+PROFILE_TAG = "jcp-2026.1"
 
 
 def compiler_environment(root, env):
@@ -30,14 +33,15 @@ def compiler_environment(root, env):
     return env
 
 
-def build(root, sources):
+def build(root, sources, tag):
     """Build the driver as a Cargo example in a private copy of the exact source tag."""
     env = compiler_environment(root, os.environ.copy())
+    prefix = Path(RELEASES[tag])
     for name in sources:
         rel = Path(name)
-        if rel.parts[0] != "spectral-instanton":
+        if not rel.is_relative_to(prefix):
             continue
-        dest = root / rel
+        dest = root / "spectral-instanton" / rel.relative_to(prefix)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path("Software") / rel, dest)
     crate = root / "spectral-instanton/crates/spectral-instanton"
@@ -58,29 +62,29 @@ def build(root, sources):
     return binary, library, crate / "testdata/cbe_saddle_x.f64", env
 
 
-def run(output, summary):
+def profile(tag, temperatures, output):
     inventory = manifest("config/software.sha256")
     verify_software(inventory)
-    readings = json.loads(Path("results/checks/records.json").read_text())
-    reference = readings["cbe"]
     with tempfile.TemporaryDirectory(dir="build") as directory:
-        binary, library, saddle, env = build(Path(directory).resolve(), inventory)
+        binary, library, saddle, env = build(Path(directory).resolve(), inventory, tag)
         env["RAYON_NUM_THREADS"] = "1"
         core = min(os.sched_getaffinity(0))
         os.sched_setaffinity(0, {core})
         driver = Path("scripts/si/call_switches/main.rs")
         lines = [
-            f"solver_tag=jcp-2026.1 core={core}",
+            f"solver_tag={tag} core={core}",
+            next((line for line in Path("/proc/cpuinfo").read_text().splitlines()
+                  if line.startswith("model name")), "model name unknown"),
             subprocess.check_output(["rustc", "--version"], text=True).strip(),
             "libcbe_sha256=" + hashlib.sha256(Path(library).read_bytes()).hexdigest(),
             "driver_sha256=" + hashlib.sha256(driver.read_bytes()).hexdigest(),
         ]
         times = {}
         for repeat in range(1, 4):
-            run = subprocess.run([binary, library, saddle, "300,150", "t,i,r,ri"], env=env,
+            run = subprocess.run([binary, library, saddle, ",".join(temperatures), "t,i,r,ri"], env=env,
                                  text=True, stdout=subprocess.PIPE, check=True)
             rows = [s for s in run.stdout.splitlines() if s.startswith("CALL_SWITCHES ")]
-            check(len(rows) == 8, "eight switch settings required for each repeat")
+            check(len(rows) == 4 * len(temperatures), "incomplete switch trial")
             for row in rows:
                 lines.append(f"rep={repeat} {row}")
                 info = dict(item.split("=", 1) for item in row.split()[1:])
@@ -88,6 +92,13 @@ def run(output, summary):
                 name = f'{info["T"]}/interp={info["interp"]}/root={info["root"]}'
                 times.setdefault(name, []).append(float(info["wall"]))
     output.write_text("\n".join(lines) + "\n")
+    return times
+
+
+def run(output, summary):
+    readings = json.loads(Path("results/checks/records.json").read_text())
+    reference = readings["cbe"]
+    times = profile(PROFILE_TAG, ["300", "150"], output)
     fresh = switches(reference, output)
     for name, result in fresh.items():
         check(len(times[name]) == 3, name)

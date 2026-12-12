@@ -22,13 +22,20 @@ def compiler_environment(root, env, task):
     tools.mkdir()
     prefix = Path(sys.executable).resolve().parent.parent
     for alias, compiler in (("cc", "gcc"), ("gcc", "gcc"), ("gfortran", "gfortran")):
-        executable = shutil.which("x86_64-conda-linux-gnu-" + compiler)
-        if executable:
-            (tools / alias).symlink_to(executable)
+        executable = prefix / "bin" / ("x86_64-conda-linux-gnu-" + compiler)
+        check(executable.is_file(), f"missing locked compiler {executable}")
+        (tools / alias).symlink_to(executable)
     env["PATH"] = str(tools) + os.pathsep + env["PATH"]
     env["PYTHON"] = sys.executable
+    env["CC"] = str(prefix / "bin/x86_64-conda-linux-gnu-gcc")
+    env["FC"] = str(prefix / "bin/x86_64-conda-linux-gnu-gfortran")
+    env["AR"] = str(prefix / "bin/x86_64-conda-linux-gnu-ar")
+    env["CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER"] = env["CC"]
+    env["CMAKE"] = str(prefix / "bin/cmake")
     for var in ("LIBRARY_PATH", "LD_LIBRARY_PATH"):
         env[var] = os.pathsep.join(filter(None, [str(prefix / "lib"), env.get(var)]))
+    native = "-L native=" + str(prefix / "lib")
+    env["RUSTFLAGS"] = " ".join(filter(None, [env.get("RUSTFLAGS"), native]))
     # Each rule owns its output tree. Network filesystems may not coordinate
     # Cargo's advisory locks between builds of the same crate from different tags.
     base = Path(env.get("CARGO_TARGET_DIR", "build/cargo")).resolve()
@@ -78,7 +85,8 @@ def profile(tag, temperatures, output):
             f"solver_tag={tag} core={core}",
             next((line for line in Path("/proc/cpuinfo").read_text().splitlines()
                   if line.startswith("model name")), "model name unknown"),
-            subprocess.check_output(["rustc", "--version"], text=True).strip(),
+            subprocess.check_output(["rustc", "--version"], cwd=Path(saddle).parents[1],
+                                    text=True, env=env).strip(),
             "libcbe_sha256=" + hashlib.sha256(Path(library).read_bytes()).hexdigest(),
             "driver_sha256=" + hashlib.sha256(driver.read_bytes()).hexdigest(),
         ]

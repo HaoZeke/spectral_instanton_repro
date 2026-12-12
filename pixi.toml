@@ -1,5 +1,5 @@
 [workspace]
-requires-pixi = ">=0.81.0"
+requires-pixi = ">=0.86.0"
 authors = ["Rohit Goswami <rgoswami@ieee.org>"]
 channels = ["conda-forge"]
 description = "Reproduce the spectral instanton benchmarks and publication figures"
@@ -27,9 +27,13 @@ mpmath = "*"
 pytest = "*"
 huggingface_hub = ">=1,<2"
 gfortran_linux-64 = ">=13"
+gcc_linux-64 = ">=13"
+libblas = "*"
+liblapack = "*"
 uv = ">=0.9"
 
 [pypi-dependencies]
+cmake = "==3.31.6"
 snakemake = ">=9,<10"
 pycapnp = "==2.2.3"
 chemparseplot = "==1.13.*"

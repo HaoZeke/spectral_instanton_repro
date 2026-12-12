@@ -1,6 +1,6 @@
 """Shared figure style: chemparseplot's Ruhi theme set in the manuscript font.
 
-Widths are the JCTC column widths, 3.25 in and 7.0 in. Lettering is Computer
+Widths are the 3.37 in and 6.69 in for one and two columns. Lettering is Computer
 Modern at 8 pt, the face of the manuscript, with mathtext in the same face.
 """
 import matplotlib
@@ -9,8 +9,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from chemparseplot.plot.theme import RUHI_COLORS, get_theme, setup_publication_theme
 
-SINGLE = 3.25
-DOUBLE = 7.0
+SINGLE = 3.37
+DOUBLE = 6.69
 # A log axis labels at most LOG_TICKS decades, and an axis of the smaller
 # table-of-contents graphic at most TOC_LOG_TICKS.
 LOG_TICKS = 7

@@ -54,7 +54,7 @@ def meets_bar(rel, half_width):
 
 def cbe_reference():
     """Bracketed bead limit on H + CH4 with jet Hessians, records/cbe-jet-ring.json."""
-    doc = json.loads((REPO / "data" / "records" / "cbe-jet-ring.json").read_text())
+    doc = json.loads((REPO / "records" / "data" / "records" / "cbe-jet-ring.json").read_text())
     out = {}
     for temperature in ("300", "150"):
         ref = doc["reference"][temperature]
@@ -77,7 +77,7 @@ def cbe_extrapolation_check():
     A separate check of cbe_reference, not a reference: the levels are those
     of the bead ladder that the comparison also scores.
     """
-    doc = json.loads((REPO / "data" / "h2h-analytic.json").read_text())
+    doc = json.loads((REPO / "records" / "data" / "h2h-analytic.json").read_text())
     out = {}
     for temperature in ("300", "150"):
         levels = doc["cases"][temperature]["methods"]["ffmi"]["levels"]
@@ -89,7 +89,7 @@ def cbe_extrapolation_check():
 
 def malo_reference():
     """Bracketed bead limit for malonaldehyde at 100 K, records/kappa-bound.json."""
-    doc = json.loads((REPO / "data" / "records" / "kappa-bound.json").read_text())
+    doc = json.loads((REPO / "records" / "data" / "records" / "kappa-bound.json").read_text())
     lo, hi = (Decimal(v) for v in doc["kappa_inf"])
     mid = (lo + hi) / 2
     return {
@@ -104,7 +104,7 @@ def malo_reference():
 
 def malo_extrapolation_check():
     """Even-power limit of the GFN2 ladder at 100 K. A check, not the reference."""
-    doc = json.loads((REPO / "data" / "records" / "ladder.json").read_text())
+    doc = json.loads((REPO / "records" / "data" / "records" / "ladder.json").read_text())
     levels = [row for row in doc["rows"] if "kappa" in row and "log_kappa" in row][:14]
     fit = even_power_limit(levels)
     fit["source"] = "data/records/ladder.json, even powers of 1/N"

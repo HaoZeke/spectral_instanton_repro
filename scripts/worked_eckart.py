@@ -13,7 +13,7 @@ takes the Hill determinant of its Jacobi operator, and runs the bead ladder,
 so every curve in the worked-example figure is measured against the closed
 form. One command:
 
-    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 scripts/worked_eckart.py
+    pixi run smoke
 
 On one thread the record is bit-reproducible; the Hill determinant at the
 largest window sits at the roundoff floor, where a threaded reduction
@@ -37,7 +37,7 @@ import numpy as np
 import scipy
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "data" / "worked-eckart.json"
+OUT = ROOT / "results" / "checks" / "worked-eckart.json"
 THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")
 sys.path.insert(0, str(ROOT / "scripts" / "si" / "src"))
 from hoststamp import begin, finish, git_head  # noqa: E402
@@ -428,6 +428,7 @@ def main():
         "code": code,
         "host": finish(host),
     }
+    OUT.parent.mkdir(exist_ok=True, parents=True)
     OUT.write_text(json.dumps(record, indent=1) + "\n")
     print(f"closed form kappa {math.exp(exact):.15g}")
     for row, al in zip(spectral, aliased):

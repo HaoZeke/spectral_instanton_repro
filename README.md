@@ -68,7 +68,7 @@ Recomputed solver measurements go into `results/fresh/`. The hydrogen grid and t
 
 ## Formal and numerical checks
 
-The proof target needs Lean and Lake at the version in `lean/lean-toolchain` (4.35.0) and network access to the locked Mathlib dependencies and their compiled cache. It writes the declaration list and dependencies to `results/fresh/proofs.json`. On older Linux systems where the bundled Clang needs a newer C library, set `LEAN_CC` and `LEAN_AR` to the absolute paths of `x86_64-conda-linux-gnu-gcc` and `x86_64-conda-linux-gnu-ar` in the Pixi environment's `bin/` directory and include the Lean installation's `lib/` in `LIBRARY_PATH`.
+The proof target needs Lean and Lake at the version in `lean/lean-toolchain` (4.35.0) and network access to the locked Mathlib dependencies and their compiled cache. It writes the declaration list and dependencies to `results/fresh/proofs.json`. Compare this file with `measurements/proofs.json` for the release. On older Linux systems where the bundled Clang needs a newer C library, set `LEAN_CC` and `LEAN_AR` to the absolute paths of `x86_64-conda-linux-gnu-gcc` and `x86_64-conda-linux-gnu-ar` in the Pixi environment's `bin/` directory and include the Lean installation's `lib/` in `LIBRARY_PATH`.
 
 The proofs cover scalar inequalities and identities. The sampled intervals test implementations at specified points. Neither establishes an error bound for a molecular rate. The malonaldehyde section of `results/checks/records.json` separates agreement on the search grid from the independently normalized rate.
 

@@ -1,0 +1,541 @@
+{
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "checked": 107,
+  "axioms": {
+    "abs_tanh_le_one": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "antideriv_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "bead_kinetic_gap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "bead_kinetic_sinc": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "bead_phase_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "border_det_diagonal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "doublet_replica_coercivity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "doublet_replica_diagonal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckartFull_eq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckartReduced_concaveOn": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckartReduced_nonpos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckartShape_alt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckart_action_cleared": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckart_action_from_integrals": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckart_full_cleared": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckart_kappa_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckart_loop_coefficient": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckart_low_gap_cleared": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckart_low_temperature": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckart_near_barrier": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "eckart_prefactor_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "exp_neg_action_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "free_hill_symbol": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "frozen_signed_correction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_arctan_sinh": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_eckartShape": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_eckartShape'": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_free_cos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_free_hill": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_inv_shift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_log_shift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_quarticPoly": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_quarticPoly'": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_quarticWell": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_quarticWellDeriv": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_sincH": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_sincH₁": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_sincH₂": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_sincH₃": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_sq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "hasDerivAt_two_mul": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "integral_density_factor": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "integral_kink_action": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "integral_kink_density": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "integral_sech_symm": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "kinetic_convexOn": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "kinetic_one_mode_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "kinetic_prefactor_cleared": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "kinkAction_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "kinkAntideriv_gap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "kink_antiderivative": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "kink_truncation_gap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "lambda_eff_cleared": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "log_abs_border_det": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "log_shift_concaveOn": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "matsubara_factor_gt_one": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "matsubara_remainder_seventh": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "near_lower_factor": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "near_poly_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "near_poly_upper": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "near_upper_factor": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "pair_kernel": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "pair_kernel_reflect": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "pair_le_fourth": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "pair_reflect_cleared": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "quarticWell_convexOn_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "quarticWell_curvature": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "quarticWell_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "quarticWell_poly": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "quarticWell_pos_coeff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "quartic_action_cleared": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "quartic_barrier_action": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "quartic_curvature_signs": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "quartic_near_barrier_bounds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "s2_numerator": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sech_arsinh_sq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "signed_value_bracket": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH_even": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH_nonneg_of_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₁_cont": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₁_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₁_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₂_cont": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₂_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₂_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₃_cont": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₃_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₃_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₄_cont": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sincH₄_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sinc_gap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sinc_gap_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sinc_truncation_cleared": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sinh_div_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "spring_sum_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sq_convexOn": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sqrt_two_quartic": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sum_bead_step_sq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sum_cos_bead_double": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sum_sin_sq_bead": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "tail_double_cleared": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "tail_double_window": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "tendsto_integral_sech": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "tendsto_matsubara_sin": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "tendsto_sinh_atTop": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  }
+}

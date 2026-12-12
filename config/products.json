@@ -88,6 +88,11 @@
     "results/figures/fig-worked.pdf",
     "results/figures/toc.pdf"
   ],
+  "molecular_paths": [
+    "results/figures/fig-molecular-paths.pdf",
+    "results/figures/fig-borane-paths.pdf",
+    "results/csv/molecular-contacts.csv"
+  ],
   "borane": [
     "results/figures/borane-costs.pdf",
     "results/figures/borane-rates.pdf",

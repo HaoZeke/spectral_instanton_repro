@@ -45,6 +45,8 @@ pixi run --locked full
 | `csv/cbe-rate-ratios.csv` | Rates divided by the corresponding quantum dynamics value on the same surface. Agreement of two instanton discretizations tests a different question. |
 | `csv/borane-comparison.csv` and `csv/borane-effort.csv` | Rate differences use the 64-bead i-PI reference at the same temperature. The effort summary includes both returned rates and unsuccessful attempts. |
 | `csv/coupled-beta.csv` | Comparison at nominal temperature and at equal inverse temperature. The two Boltzmann constants differ by about 1.15 parts per million. |
+| `figures/fig-molecular-paths.pdf` and `figures/fig-borane-paths.pdf` | Molecular positions on the cosine orbits and the two ammonia borane paths. The view and scale are fixed for each system. |
+| `csv/molecular-contacts.csv` | Unprojected interatomic distances in ångströms. Atom and frame indices begin at zero in the stored order. Only the two cosine expansions have a phase column. The LI images, interpolated ring and i-PI half-ring have different sampling conventions. |
 | `csv/h3-sensitivity.csv` | Sensitivity of the relaxed-path WKB calculation to the energy grid and to the Gaussian process fit. Two-dimensional instantons are reported separately. |
 | `tables/`, `csv/` and `figures/` | Table bodies, numerical series and figures. The root of `results/` also contains the numerical macros read by the article. |
 

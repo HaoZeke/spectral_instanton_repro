@@ -134,6 +134,23 @@ rule plots:
         PY + "{input[0]:q}"
 
 
+rule molecular_paths:
+    input:
+        "scripts/molecular_paths.py", "scripts/make_figures.py", "scripts/make_numbers.py",
+        "scripts/illustrate.py", "build/verified.json", COMMON,
+        "records/data/structures.json", "records/data/orbit-cbe150-k64.npy",
+        "records/data/orbit-malo100-k64.npy", "records/data/borane-saddle-mode.json",
+        "records/data/borane-mep-continuation.json",
+        expand("records/inputs/borane/paths/{name}", name=[
+            "reactant.extxyz", "saddle.extxyz", "ring.con", "rate.json", "absolute.json",
+            "path_summary.json", "path_cartesian.json", "beads_cartesian.json",
+        ])
+    output:
+        PRODUCTS["molecular_paths"]
+    shell:
+        PY + "{input[0]:q}"
+
+
 rule borane:
     input:
         "scripts/borane.py", "scripts/illustrate.py", "build/verified.json", COMMON,

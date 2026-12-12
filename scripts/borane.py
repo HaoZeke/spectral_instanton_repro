@@ -96,6 +96,8 @@ def rates(first, levels):
     axes_style(b, "(b)  Ratio to published HQTST")
     axes_style(c, "")
     a.plot(u, r, color=INK, lw=1.2, label="64-bead i-PI")
+    a.plot(xn, yn, "^", color=COLORS[2], ms=3.0, markerfacecolor="none", mew=.8,
+           label="LI (continuation)")
     a.plot(xp, yp, "D", color=COPPER, ms=3.3, markerfacecolor="none", mew=.8, label="Published HQTST")
     a.set_ylabel(r"$\log_{10}(k\,/\,\mathrm{s}^{-1})$")
     a.set_yticks([-10, -12, -14, -16, -18])
@@ -120,7 +122,7 @@ def rates(first, levels):
     c.legend(ncol=4, frameon=False, fontsize=7.6, handlelength=2.2, columnspacing=1.5,
              loc="lower center", bbox_to_anchor=(.50, 1.01), borderaxespad=0)
     # Leave the heading above the separate key for the closely spaced series.
-    fig.text(.09, .496, "(c)  Same surface, different instanton methods", color=INK, fontsize=9)
+    fig.text(.09, .496, "(c)  Deviations from 64-bead i-PI on the reconstructed surface", color=INK, fontsize=9)
     c.set_ylabel("Difference from i-PI (%)")
     c.set_xlabel(r"$1000\,\mathrm{K}/T$")
     c.set_xlim(3.10, 4.76)

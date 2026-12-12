@@ -1189,7 +1189,10 @@ def make_fig_chirped_map(macros: dict[str, str]) -> None:
     ax.plot(tau_u, 4.0 - 6.0 / np.cosh(tau_u) ** 2, "s", color=CORAL, mfc="white", ms=3.0, zorder=5)
     ax.plot(tau_c, 4.0 - 6.0 / np.cosh(tau_c) ** 2, "o", color=TEAL, ms=2.6, zorder=6)
     ax.set_xlim(0.0, 8.0)
-    ax.set_ylim(-2.6, 4.7)
+    # Show the overshoot between uniform samples as well as the training nodes.
+    displayed = tau_grid <= 8.0
+    curves = np.stack((w_true, w_gp_unif, w_gp_chirp))[:, displayed]
+    ax.set_ylim(float(curves.min()) - 0.6, float(curves.max()) + 0.6)
     ax.set_xlabel(r"imaginary time $\tau$ ($T_{\mathrm{half}}=18$)")
     ax.set_ylabel(r"curvature $W(\tau)$")
     exp_c = int(math.floor(math.log10(err_chirp)))
@@ -1207,8 +1210,9 @@ def make_fig_chirped_map(macros: dict[str, str]) -> None:
         color=INK,
         bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.85, "pad": 1.2},
     )
-    label_end(ax, 4.45, w_gp_unif[np.argmin(np.abs(tau_grid - 4.45))], "uniform GP", CORAL, dx=0, dy=-12, ha="center", va="top")
-    label_end(ax, 1.35, 4.0 - 6.0 / np.cosh(1.35) ** 2, "chirped GP\n(exact)", TEAL, dx=6, dy=-2, ha="left")
+    label_end(ax, 2.8, w_gp_unif[np.argmin(np.abs(tau_grid - 2.8))], "uniform GP", CORAL, dx=7, dy=-1, ha="left")
+    ax.text(0.97, 0.74, "chirped GP and\nanalytic curve", color=TEAL,
+            ha="right", va="center", transform=ax.transAxes, fontsize=6.2)
     figstyle.panel_label(ax, "(b)", x=-0.20)
 
     # (c) Real det3 convergence & certified tail indicator from workprec-replay.txt

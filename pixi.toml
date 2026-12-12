@@ -1,0 +1,33 @@
+[workspace]
+requires-pixi = ">=0.81.0"
+authors = ["Rohit Goswami <rgoswami@ieee.org>"]
+channels = ["conda-forge"]
+description = "Reproduce the spectral instanton benchmarks and publication figures"
+name = "spectral_instanton_repro"
+platforms = ["linux-64"]
+version = "1.0.0"
+
+[tasks]
+smoke = "snakemake --cores 1 smoke"
+fetch = "snakemake --cores 1 fetch"
+full = "snakemake --cores 2 full"
+test = "snakemake --cores 2 test"
+archive = "snakemake --cores 2 archive"
+
+[dependencies]
+python = "3.12.*"
+numpy = "2.5.*"
+scipy = "1.18.*"
+matplotlib-base = "3.11.*"
+cairosvg = "2.9.*"
+mpmath = "*"
+pytest = "*"
+snakemake-minimal = ">=9,<10"
+huggingface_hub = ">=1,<2"
+pycapnp = ">=2.2,<3"
+gfortran_linux-64 = ">=13"
+uv = ">=0.9"
+
+[pypi-dependencies]
+chemparseplot = "==1.13.*"
+xyzrender = "==0.3.*"

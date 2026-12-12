@@ -12,9 +12,9 @@ pki=types.ModuleType('gpridge.instanton');pki.__path__=[str(repo/'python/gpridge
 from gpridge.instanton.gate import Gate
 from gpridge.instanton.manifold_ef import _joint_unit
 root=cwd.parent
-sys.path.insert(0,os.environ.get('CBE_ORACLE_DIR',str(base.parents[2]/'scripts/si/src')))
+sys.path.insert(0,os.environ.get('CBE_ORACLE_DIR',str(cwd.parents[2]/'scripts/si/src')))
 import pes_cbe as p
-p.HERE=Path(os.environ.get('CBE_LIB_DIR',str(base.parents[2]/'scripts/si/src')))
+p.HERE=Path(os.environ.get('CBE_LIB_DIR',str(cwd.parents[2]/'scripts/si/src')))
 zdata=np.load(cwd/'cbe_chain_slice.npz')
 q=zdata['q']; N,d=q.shape
 U=zdata['U'].reshape(N*d,7); B=null_space(U.T).reshape(N,d,N*d-7)

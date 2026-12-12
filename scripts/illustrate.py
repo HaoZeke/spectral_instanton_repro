@@ -68,7 +68,7 @@ def orbit(data):
     ax.plot(f, path, color=TEAL, lw=1.6)
     for t, pos, label, c in ((0, xt, r"$x_+$", TEAL), (.5, -xt, r"$x_-$", COPPER), (1, xt, r"$x_+$", TEAL)):
         ax.plot(t, pos, "o", ms=5, mfc=c, mec="white", mew=.55, clip_on=False, zorder=4)
-        ax.text(t, pos + (-.42 if pos>0 else .30), label, ha="center", va="center", fontsize=8, color=c)
+        ax.text(.065 + .87*t, pos + (-.61 if pos>0 else .30), label, ha="center", va="center", fontsize=8, color=c)
     ax.set(ylim=(-1.55,1.55), yticks=[-1,0,1], ylabel=r"$x(\tau)/a$")
     ax.text(.5, 1.02, r"fit $K$ cosines", ha="center", va="center", color=TEAL)
     s = np.cosh(path)**-2

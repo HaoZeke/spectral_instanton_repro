@@ -104,5 +104,14 @@
   "intro": [
     "results/figures/fig-orbit.pdf",
     "results/figures/fig-joint.pdf"
+  ],
+  "response": [
+    "results/checks/response.json",
+    "results/response.tex",
+    "results/csv/cbe-half-period.csv",
+    "results/csv/cbe-soft.csv",
+    "results/csv/cbe-anchors.csv",
+    "results/csv/cbe-rate-ratios.csv",
+    "results/csv/cbe-resonance.csv"
   ]
 }

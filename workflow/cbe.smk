@@ -68,3 +68,14 @@ rule acquisition:
         "results/checks/acquisition.txt"
     shell:
         PY + "{input:q} > {output:q}"
+
+
+rule response:
+    input:
+        "workflow/response.py", "workflow/audit.py", "build/verified.json",
+        "results/checks/cbe.json", "results/checks/half-shift.json",
+        "results/checks/half-shift-coarse.json", "results/checks/acquisition.txt"
+    output:
+        PRODUCTS["response"]
+    shell:
+        PY + "{input[0]:q}"

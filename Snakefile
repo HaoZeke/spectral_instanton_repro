@@ -271,3 +271,17 @@ rule modes:
         PRODUCTS["modes"]
     shell:
         PY + "{input[0]:q}"
+
+
+rule corrected_solver:
+    """Compare the refined solver and the reference ladders at all three temperatures."""
+    input:
+        "workflow/refined.py", "workflow/compiled.py", "workflow/audit.py",
+        "workflow/software.py", "config/software.json", "config/software.sha256",
+        "measurements/jet-rings-matched.json", "scripts/si/call_switches/main.rs",
+        "build/verified.json", SOFTWARE_FILES
+    output:
+        "results/fresh/refined-profile.txt"
+    threads: 8
+    shell:
+        "CARGO_BUILD_JOBS={threads} " + PY + "{input[0]:q} {output:q}"

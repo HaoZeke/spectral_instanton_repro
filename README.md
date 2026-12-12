@@ -15,7 +15,7 @@ The example solves for a periodic orbit on the symmetric Eckart barrier at twice
 
 ## Reproduce the article
 
-Use the [workflow](https://github.com/HaoZeke/spectral_instanton_repro) and the [benchmark dataset](https://huggingface.co/datasets/rgoswami/spectral-instanton-repro) at `v1.0.0`. The numerical archive is identified by [10.5281/zenodo.25122920](https://doi.org/10.5281/zenodo.25122920). From the unpacked archive, first verify all supplied files, then regenerate the numerical outputs.
+Use the [workflow](https://github.com/HaoZeke/spectral_instanton_repro) and the [benchmark dataset](https://huggingface.co/datasets/rgoswami/spectral-instanton-repro) at `v1.0.1`. The numerical archive is identified by [10.5281/zenodo.25122920](https://doi.org/10.5281/zenodo.25122920). From the unpacked archive, first verify all supplied files, then regenerate the numerical outputs.
 
 ```console
 sha256sum --quiet -c SHA256SUMS
@@ -23,16 +23,16 @@ pixi run --locked software
 pixi run --locked full
 ```
 
-For a Git checkout, fetch the inputs instead. The workflow verifies each of the 449 files against `config/records.sha256`. Access to a restricted dataset requires a Hugging Face login with read permission.
+For a Git checkout, fetch the inputs instead. The workflow verifies each of the 457 files against `config/records.sha256`. Access to a restricted dataset requires a Hugging Face login with read permission.
 
 ```console
-git clone --branch v1.0.0 https://github.com/HaoZeke/spectral_instanton_repro.git
+git clone --branch v1.0.1 https://github.com/HaoZeke/spectral_instanton_repro.git
 cd spectral_instanton_repro
 pixi run --locked fetch
 pixi run --locked full
 ```
 
-`full` evaluates the Eckart example at 156 pairs of cutoffs, compiles the bundled CBE surface, computes the methane checks and fits both hydrogen exchange models. It parses the stored benchmark records and regenerates the publication figures, numerical tables and values. It writes into `results/`. Figures use vector graphics wherever possible. The borane rate and cost figures combine the independent starts with all twenty native continuation levels. The original benchmark figures and saddle image are preserved in `records/inputs/borane/`.
+`full` evaluates the Eckart example at 156 pairs of cutoffs, compiles the bundled CBE surface, computes the methane checks and fits both hydrogen exchange models. It parses the stored benchmark records and regenerates the publication figures, numerical tables and values. It writes into `results/`. Figures use vector graphics wherever possible. The borane rate and cost figures combine the independent starts with all twenty native continuation levels. The original benchmark figures and saddle image are preserved in `records/inputs/borane/`. Its `paths/` directory contains the optimized reactant and saddle, the ten-image line-integral path and its 240-bead reconstruction at 208.918 K, and the 128 saved configurations of the i-PI half-ring at 200 K. The dataset card lists the source and path for each file.
 
 | Output | How to read it |
 | --- | --- |

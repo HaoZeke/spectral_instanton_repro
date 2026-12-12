@@ -1747,7 +1747,7 @@ def make_fig_si_competitors_pareto(rep_comp) -> None:
         mfc = col if is_300 else "white"
         ax.loglog(
             e.wallSeconds,
-            max(abs(e.relError), 5e-9),
+            abs(e.relError),
             marker=mk,
             color=col,
             mfc=mfc,
@@ -1763,7 +1763,7 @@ def make_fig_si_competitors_pareto(rep_comp) -> None:
     ax.set_ylabel(r"$|\Delta\kappa/\kappa_{\mathrm{ref}}|$")
     ax.set_title(r"$\mathrm{H+CH_4}$ (18-DOF CBE)")
     ax.set_xlim(0.12, 650)
-    ax.set_ylim(5e-9, 80.0)
+    ax.set_ylim(1e-9, 80.0)
     ax.legend(
         frameon=True,
         facecolor="white",
@@ -1789,7 +1789,7 @@ def make_fig_si_competitors_pareto(rep_comp) -> None:
         mfc = col if is_eck else "white"
         ax.loglog(
             e.wallSeconds,
-            max(abs(e.relError), 5e-12),
+            abs(e.relError),
             marker=mk,
             color=col,
             mfc=mfc,
@@ -2246,7 +2246,7 @@ def make_fig_qmc_mlip_instanton(rep_qm, qmc_diag: dict | None) -> None:
     ax.semilogy(invT, k_dmc, "o-", color=TEAL, ms=4.0, lw=1.3, label="DMC + GP")
     ax.semilogy(invT, k_qd, "D", color=INK, mfc="none", ms=4.8, mew=1.0, label="3D QD (BKMP2)")
     tc_val = by_T[300.0]["qmcpackc-DMC+GPRidge"].tcK
-    ax.axvline(1000.0 / tc_val, color=GREY, ls=":", lw=0.8)
+    ax.axvline(1000.0 / tc_val, ymin=0.31, color=GREY, ls=":", lw=0.8)
     ax.text(1000.0 / tc_val + 0.08, 3.5e-14, r"$T_c$", fontsize=6.5, color=GREY)
     ax.set_xlabel(r"$1000 / T$ (K$^{-1}$)")
     ax.set_ylabel(r"$k(T)$ (cm$^3$ molecule$^{-1}$ s$^{-1}$)")
@@ -2289,7 +2289,7 @@ def make_fig_qmc_mlip_instanton(rep_qm, qmc_diag: dict | None) -> None:
     ax.set_xticklabels(["16", "32", "64"])
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xlim(13.0, 78.0)
-    ax.set_ylim(1.2e-2, 22.0)
+    ax.set_ylim(4e-3, 22.0)
     ax.legend(frameon=False, loc="lower left", fontsize=5.6, handlelength=1.4)
     figstyle.panel_label(ax, "(c)", x=-0.22)
 

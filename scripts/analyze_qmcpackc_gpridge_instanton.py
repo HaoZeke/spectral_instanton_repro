@@ -158,10 +158,14 @@ class HeteroscedasticSymDeltaGP:
         return alphas
 
 
-def eval_pyscf_h3(r1: float, r2: float, phi: float = 0.0, do_ccsdt: bool = False):
+def eval_pyscf_h3(r1: float, r2: float, phi: float = 0.0, do_ccsdt: bool = False, checks=None):
     from pyscf import cc, dft, gto, scf
 
+    info = {"r1": r1, "r2": r2, "phi": phi}
+    if checks is not None:
+        checks.append(info)
     if r1 > 4.2 and r2 > 4.2:
+        info["method"] = "fixed far-corner boundary"
         return (-1.5015, -1.4999) if do_ccsdt else -1.5015
     c = np.array([[0.0, 0.0, -r1], [0.0, 0.0, 0.0], [r2 * math.sin(phi), 0.0, r2 * math.cos(phi)]])
     mol = gto.M(atom=[("H", tuple(x)) for x in c], basis="aug-cc-pvtz", spin=1, unit="Bohr", verbose=0)
@@ -170,6 +174,11 @@ def eval_pyscf_h3(r1: float, r2: float, phi: float = 0.0, do_ccsdt: bool = False
     mf.conv_tol = 1e-9
     mf.max_cycle = 80
     mf.run()
+    info["pbe0_retry"] = not bool(mf.converged)
+    if not mf.converged:
+        density = mf.make_rdm1()
+        mf = mf.newton()
+        mf.kernel(dm0=density)
     if not mf.converged:
         raise ArithmeticError(f"PBE0 failed at {r1}, {r2}, {phi}")
     e_pbe0 = float(mf.e_tot)
@@ -179,13 +188,21 @@ def eval_pyscf_h3(r1: float, r2: float, phi: float = 0.0, do_ccsdt: bool = False
     mf_hf.conv_tol = 1e-9
     mf_hf.max_cycle = 80
     mf_hf.run()
+    info["uhf_retry"] = not bool(mf_hf.converged)
+    if not mf_hf.converged:
+        mf_hf = mf_hf.newton()
+        mf_hf.kernel(dm0=mf.make_rdm1())
     if not mf_hf.converged:
         raise ArithmeticError(f"UHF failed at {r1}, {r2}, {phi}")
     mycc = cc.UCCSD(mf_hf)
-    mycc.max_cycle = 60
+    mycc.max_cycle = 150
     mycc.run()
     if not mycc.converged:
         raise ArithmeticError(f"CCSD failed at {r1}, {r2}, {phi}")
+    info.update(method="UKS and UCCSD(T)", converged=True, hf_spin2=float(mf_hf.spin_square()[0]),
+                pbe0_spin2=float(mf.spin_square()[0]), hf_energy=float(mf_hf.e_tot))
+    if info["uhf_retry"] or info["pbe0_retry"]:
+        print("SCF retry", info, flush=True)
     return e_pbe0, float(mycc.e_tot + mycc.ccsd_t())
 
 
@@ -197,19 +214,21 @@ def build_exact_2d_surfaces(cache_path: Path):
     E_pbe0 = np.zeros((n, n))
     E_ccsdt = np.zeros((n, n))
     t0 = time.perf_counter()
+    checks = []
     tasks = [(i, j, float(r_grid[i]), float(r_grid[j])) for i in range(n) for j in range(i, n)]
     for k_idx, (i, j, r1, r2) in enumerate(tasks):
-        ep, ec = eval_pyscf_h3(r1, r2, phi=0.0, do_ccsdt=True)
+        ep, ec = eval_pyscf_h3(r1, r2, phi=0.0, do_ccsdt=True, checks=checks)
         E_pbe0[i, j] = E_pbe0[j, i] = ep
         E_ccsdt[i, j] = E_ccsdt[j, i] = ec
         if (k_idx + 1) % 10 == 0:
             print(f"  grid {k_idx+1}/{len(tasks)} ({time.perf_counter()-t0:.1f}s)", flush=True)
     dphi = 0.05
-    ep0, ec0 = eval_pyscf_h3(1.757, 1.757, 0.0, do_ccsdt=True)
-    ep1, ec1 = eval_pyscf_h3(1.757, 1.757, dphi, do_ccsdt=True)
+    ep0, ec0 = eval_pyscf_h3(1.757, 1.757, 0.0, do_ccsdt=True, checks=checks)
+    ep1, ec1 = eval_pyscf_h3(1.757, 1.757, dphi, do_ccsdt=True, checks=checks)
     kphi_pbe0 = 2.0 * (ep1 - ep0) / (dphi ** 2)
     kphi_ccsdt = 2.0 * (ec1 - ec0) / (dphi ** 2)
     data = {
+        "checks": checks,
         "r_grid": r_grid.tolist(),
         "E_pbe0": E_pbe0.tolist(),
         "E_ccsdt": E_ccsdt.tolist(),

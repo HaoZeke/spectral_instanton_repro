@@ -312,3 +312,15 @@ rule proofs:
     threads: 4
     shell:
         "LEAN_NUM_THREADS={threads} MATHLIB_NO_CACHE_ON_UPDATE=1 " + PY + "workflow/proofs.py"
+
+
+rule certificates:
+    """Check action intervals and independent high-precision reference calculations."""
+    input:
+        "certify/certify_action.py", "certify/certify_gamma2_references.py",
+        "config/release.json", "pixi.lock"
+    output:
+        PRODUCTS["certificates"]
+    shell:
+        PY + "certify/certify_action.py > {output[0]:q} && " +
+        PY + "certify/certify_gamma2_references.py > {output[1]:q}"

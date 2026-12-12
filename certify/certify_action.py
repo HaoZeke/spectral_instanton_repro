@@ -1,14 +1,16 @@
 """Interval checks for the action bounds.
 
-mpmath.iv encloses every certified comparison. A failing enclosure aborts the run.
+Inequalities use outward bounds. An identity check requires overlapping
+enclosures and is a consistency check. Lean proves the analytic statements.
 """
 
-import pathlib
-import subprocess
+import json
+from pathlib import Path
 
-from mpmath import iv, mpf, mp
+from mpmath import iv, mp
 
 mp.dps = 50
+iv.dps = mp.dps
 
 
 def fail(name, detail):
@@ -21,29 +23,10 @@ def check(name, cond, detail=""):
     print(f"PASS {name}")
 
 
-def kit_hash(name):
-    root = pathlib.Path(__file__).resolve().parents[1]
-    path = root / name
-    if path.is_file():
-        return path.read_text().strip()
-    revisions = {"TIP": "HEAD", "TREE": "HEAD^{tree}"}
-    if name in revisions:
-        try:
-            return subprocess.check_output(
-                ["git", "rev-parse", revisions[name]],
-                cwd=root,
-                text=True,
-                stderr=subprocess.DEVNULL,
-            ).strip()
-        except (OSError, subprocess.CalledProcessError) as error:
-            fail("kit", f"missing {name}; git fallback failed: {error}")
-    fail("kit", f"missing {name} and not in a git checkout")
-
-
 def sinc_gap():
-    # Zero-width intervals: each sample is a correctly rounded enclosure.
+    # Each decimal sample is enclosed by an interval.
     # The Lean theorem `sinc_gap` is the statement for every real u.
-    worst = mpf(0)
+    worst = None
     for i in range(1, 2501):
         step = iv.mpf(i) * iv.mpf("0.002")
         gap = 1 - iv.sin(step) ** 2 / step ** 2
@@ -51,7 +34,7 @@ def sinc_gap():
         if gap.a < 0 or gap.b > upper.a:
             fail("sinc_gap", f"u={step} gap={gap} upper={upper}")
         slack = upper.a - gap.b
-        if slack < worst:
+        if worst is None or slack.a < worst.a:
             worst = slack
     # Large phase: 1 - sinc^2 <= 1 <= u^2/3.
     for u0 in ("4", "10", "20"):
@@ -59,7 +42,8 @@ def sinc_gap():
         gap = 1 - (iv.sin(step) / step) ** 2
         if gap.a < 0 or gap.b > (step ** 2 / 3).a:
             fail("sinc_gap_large", f"u={u0}")
-    check("sinc_gap", True, f"worst slack {worst}")
+    check("sinc_gap", True)
+    print(f"Minimum lower margin on 2,500 samples: {worst.a}")
 
 
 def kink_action():
@@ -94,7 +78,7 @@ def eckart_bounds():
     alpha = iv.mpf(12)
     for delta in (iv.mpf("0"), iv.mpf("0.1"), iv.mpf("0.5"), iv.mpf("1")):
         reduced = -alpha * delta ** 2 / (1 + delta)
-        if not (reduced.b <= 0 and reduced.a >= (-alpha * delta ** 2).a):
+        if not (reduced.b <= 0 and reduced.a >= (-alpha * delta ** 2).b):
             fail("eckart_near", f"delta={delta} S={reduced}")
     for b in (iv.mpf(1), iv.mpf(2), iv.mpf(8), iv.mpf(20)):
         full = 2 * alpha - alpha / b
@@ -113,6 +97,11 @@ def quartic_near():
         magnitude = c * num / den
         lo = (iv.mpf(9) / 8) * c * delta ** 2
         hi = 4 * c * delta ** 2
+        # At delta = 1 the lower inequality is equality. Compare the
+        # exact rational factors before multiplication by the common c.
+        ratio = (2 + delta) ** 2 / den
+        if not (c.a > 0 and ratio.a >= (iv.mpf(9) / 8).b and ratio.b <= 4):
+            fail("quartic_ratio", f"delta={delta} ratio={ratio}")
         if magnitude.a < lo.a or magnitude.b > hi.b:
             fail("quartic_near", f"delta={delta} mag={magnitude} lo={lo} hi={hi}")
     check("quartic_near", True)
@@ -147,24 +136,24 @@ def matsubara_products():
             prod *= 1 + y ** 2 / (iv.pi ** 2 * iv.mpf(j) ** 2)
         tail = iv.exp(y ** 2 / (iv.pi ** 2 * nmax))
         closed = (iv.exp(y) - iv.exp(-y)) / (2 * y)
-        if not (prod.a <= closed.b and closed.a <= (prod * tail).b):
+        if not (prod.b <= closed.a and closed.b <= (prod * tail).a):
             fail("matsubara_sinh", f"y={y0} prod={prod} closed={closed} tail={tail}")
         sprod = iv.mpf(1)
         for j in range(1, nmax + 1):
             sprod *= 1 - y ** 2 / (iv.pi ** 2 * iv.mpf(j) ** 2)
         sclosed = iv.sin(y) / y
         stail = iv.exp(2 * y ** 2 / (iv.pi ** 2 * nmax))
-        if not (sclosed.a <= sprod.b and sprod.a <= (sclosed * stail).b):
+        if not (sclosed.b <= sprod.a and sprod.b <= (sclosed * stail).a):
             fail("matsubara_sin", f"y={y0} prod={sprod} closed={sclosed} tail={stail}")
     check("matsubara_products", True)
 
 
 def main():
-    print(f"HEAD {kit_hash('TIP')}")
-    print(f"TREE {kit_hash('TREE')}")
-    print("CMD python3 certify/certify_action.py")
+    release = Path(__file__).resolve().parents[1] / "config/release.json"
+    if release.is_file():
+        print(f"Workflow: {json.loads(release.read_text())['version']}")
     print("tool: mpmath.iv")
-    print("dps: 50")
+    print(f"dps: {iv.dps}")
     print("checks: interval enclosures")
     sinc_gap()
     kink_action()

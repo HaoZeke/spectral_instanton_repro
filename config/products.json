@@ -138,5 +138,9 @@
     "results/csv/cbe-checked-switches.csv",
     "results/precision.tex",
     "results/tables/si-solver.tex"
+  ],
+  "certificates": [
+    "results/checks/action.txt",
+    "results/checks/gamma2.txt"
   ]
 }

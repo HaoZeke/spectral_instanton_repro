@@ -513,7 +513,7 @@ def even_power_limit(beads, log_kappa):
 def deposited_100k():
     import json
 
-    path = REPO / "data" / "cbe_curve_inf.json"
+    path = REPO / "records" / "data" / "cbe_curve_inf.json"
     document = json.loads(path.read_text(encoding="utf-8"))
     point = next(item for item in document["points"] if item["T"] == 100.0)
     return point

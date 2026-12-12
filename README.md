@@ -4,7 +4,7 @@ This is the numerical companion to *Dealiased and chirped cosine instantons with
 
 ## Start with an analytic barrier
 
-Use [Pixi](https://pixi.sh/) on x86-64 Linux. The lockfile fixes Python, Snakemake, the numerical libraries and the Fortran compiler. Work from the directory containing the Snakefile.
+Use [Pixi](https://pixi.sh/) 0.86 or newer on x86-64 Linux. The lockfile fixes Python, Snakemake, the numerical libraries and the Fortran compiler. Work from the directory containing the Snakefile.
 
 ```console
 pixi run --locked smoke
@@ -38,6 +38,9 @@ pixi run --locked full
 | --- | --- |
 | `checks/eckart.json` and `checks/joint.json` | Absolute errors refer to the analytic semiclassical log factor. |
 | `checks/records.json` | The signed determinant and saddle normalization are reconstructed from the even and odd sectors. The reported intervals assume continued contraction of the successive grid differences. |
+| `checks/eckart-modes.json` | Low modes of the fluctuation operator, checked by Fourier refinement and an independent finite-difference calculation. |
+| `checks/precision.json` and `csv/cbe-ring-sensitivity.csv` | Solver error and the response of the bead extrapolation to a change in seed or stopping threshold. |
+| `checks/action.txt` and `checks/gamma2.txt` | Interval calculations at 50 decimal digits and independent high-precision reference calculations. |
 | `checks/response.json` | Separate diagnostics for the gradient convention, signed half-period response, local integrals, repetitions of the orbit and a finite energy window. |
 | `csv/cbe-rate-ratios.csv` | Rates divided by the corresponding quantum dynamics value on the same surface. Agreement of two instanton discretizations tests a different question. |
 | `csv/coupled-beta.csv` | Comparison at nominal temperature and at equal inverse temperature. The two Boltzmann constants differ by about 1.15 parts per million. |
@@ -50,18 +53,26 @@ The full run uses stored wall times, electronic energies, fitted-path data and s
 
 The [solver](https://github.com/HaoZeke/spectral-instanton) is distributed independently. Place a checkout with all release tags beside this repository as `../spectral-instanton` or set `SPECTRAL_GIT` to its path. `pixi run --locked software` uses the tags and `config/software.sha256` to produce the numerical source trees. The archive already includes them. All the source releases are selected in `config/software.json`.
 
-The compiled calculations require Rust with Cargo, a C compiler, CMake, BLAS and LAPACK. Install the Rust toolchain named in each crate. Keep network access for the first Cargo build or use a populated Cargo cache. The drivers use the Cargo lockfiles. The Fortran surface is built from source.
+The compiled calculations use Cargo with the Rust 1.89.0 toolchain specified in the crates. With rustup, run `rustup toolchain install 1.89.0 --profile minimal`. The optional compiler comparison also requires 1.100.1. The Pixi environment supplies C, Fortran, CMake, BLAS and LAPACK. Keep network access for the first Cargo build or use a populated Cargo cache. The drivers use locked dependencies and compile the Fortran potential from source.
 
 | Command | Calculation |
 | --- | --- |
-| `pixi run --locked compiled` | Repeat the eight methane switch configurations on one core, and the coupled-well comparisons at 100 and 150 K. |
+| `pixi run --locked compiled` | Repeat eight methane cases at `jcp-2026.1`, twelve at `jcp-2026.2`, and the four coupled-well calculations at `v0.11.0`. |
+| `pixi run --locked compiler-check` | Compare the matched and nominal inverse-temperature calculations using Rust 1.89.0 and 1.100.1. |
+| `pixi run --locked proofs` | Build the Lean library and check the axioms of all 107 named theorems and lemmas. |
 | `pixi run --locked rings` | Build the independent ring solver at `v0.7.0` and run three convergence studies up to 16,384 beads at 100, 150 and 300 K. |
 | `pixi run --locked snakemake --cores 2 hydrogen_grid` | Recompute the collinear electronic grid with PySCF 2.15.1, recording convergence retries, spin and the fixed asymptotic entries. This requires access to the Python wheels. |
 | `pixi run --locked snakemake --cores 1 presub11_bench_d_ipi_lean` | Repeat the six-cycle timing protocol. Set `IPI` to a local i-PI 3.3.1 checkout and `BENCH_CORE` to an allocated core. |
 
 Recomputed solver measurements go into `results/fresh/`. The hydrogen grid and timing scratch data go into `build/`. The measured inputs under `records/` and `measurements/` stay unchanged. For explicit control over resources, run `pixi run --locked snakemake --profile profiles/local full`. The Terra and Elja profiles specify resources inside a scheduler allocation. They do not request the allocation.
 
-## Checks and deposit
+## Formal and numerical checks
+
+The proof target needs Lean and Lake at the version in `lean/lean-toolchain` (4.35.0) and network access to the locked Mathlib dependencies and their compiled cache. It writes the declaration list and dependencies to `results/fresh/proofs.json`. On older Linux systems where the bundled Clang needs a newer C library, set `LEAN_CC` and `LEAN_AR` to the absolute paths of `x86_64-conda-linux-gnu-gcc` and `x86_64-conda-linux-gnu-ar` in the Pixi environment's `bin/` directory and include the Lean installation's `lib/` in `LIBRARY_PATH`.
+
+The proofs cover scalar inequalities and identities. The sampled intervals test implementations at specified points. Neither establishes an error bound for a molecular rate. The malonaldehyde section of `results/checks/records.json` separates agreement on the search grid from the independently normalized rate.
+
+## Tests and deposit
 
 `pixi run --locked test` runs the numerical regression suite. It additionally requires Sollya on PATH and the Stark–Werner F + H₂ surface. Supply the original `sw.f` and `prepot.f` under `build/pes/` or let the rule try the University of Oklahoma source. The workflow checks both SHA-256 values against `workflow/stark_werner.py`. These external sources are used only by the regression suite. The calculations in `full` require neither file.
 

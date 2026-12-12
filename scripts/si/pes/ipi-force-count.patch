@@ -1,0 +1,24 @@
+diff --git a/drivers/f90/driver.f90 b/drivers/f90/driver.f90
+index 1fb714de..907011e8 100644
+--- a/drivers/f90/driver.f90
++++ b/drivers/f90/driver.f90
+@@ -870,3 +870,4 @@
+            ELSEIF (vstyle == 21) THEN ! CBE CH4+H potential.
++               call count_cbe_force()
+                IF (nat/=6) THEN
+                   WRITE(*,*) "Expecting 6 atoms for CH4+H potential, H, C, H, H, H, H "
+@@ -1420,1 +1421,14 @@
+       END SUBROUTINE helpmessage
++      SUBROUTINE count_cbe_force()
++        IMPLICIT NONE
++        integer, save :: nforce = 0
++        character(len=512) :: countpath
++        integer :: iu, length
++        nforce = nforce + 1
++        call get_environment_variable("IPI_FORCE_COUNT", countpath, length)
++        if (length > 0) then
++          open(newunit=iu, file=countpath(1:length), status="replace")
++          write(iu, '(I12)') nforce
++          close(iu)
++        endif
++      END SUBROUTINE

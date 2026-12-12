@@ -1,0 +1,64 @@
+diff --git a/drivers/f90/driver.f90 b/drivers/f90/driver.f90
+index 1fb714de..e64bba7a 100644
+--- a/drivers/f90/driver.f90
++++ b/drivers/f90/driver.f90
+@@ -118,5 +118,6 @@
+       INTEGER :: extras_len
+       ! parse the command line parameters
++      CALL note_rss_after_exec()
+       ! intialize defaults
+       ccmd = 0
+       inet = 1
+@@ -1175,7 +1176,52 @@
+                ENDIF
+                IF (verbose > 0) WRITE(*,*) " Calculated energy is ", pot
+             ENDIF
++            CALL note_force_evaluation()
+       END SUBROUTINE compute_potential
++      SUBROUTINE note_rss_after_exec()
++         ! RssAnon after exec. Forces are unchanged.
++         CHARACTER(LEN=4096) :: dest, line
++         INTEGER :: path_len, stat, unit, kib
++         CALL GET_ENVIRONMENT_VARIABLE( &
++            "IPI_DRIVER_RSS", dest, path_len, stat)
++         IF (stat /= 0 .OR. path_len <= 0) RETURN
++         OPEN(NEWUNIT=unit, FILE="/proc/self/status", &
++            STATUS="OLD", ACTION="READ", IOSTAT=stat)
++         IF (stat /= 0) RETURN
++         kib = -1
++         DO
++            READ(unit, "(A)", IOSTAT=stat) line
++            IF (stat /= 0) EXIT
++            IF (line(1:8) == "RssAnon:") THEN
++               READ(line(9:), *, IOSTAT=stat) kib
++               EXIT
++            ENDIF
++         END DO
++         CLOSE(unit)
++         IF (kib < 0) RETURN
++         OPEN(NEWUNIT=unit, FILE=dest(1:path_len), &
++            STATUS="REPLACE", ACTION="WRITE", IOSTAT=stat)
++         IF (stat /= 0) RETURN
++         WRITE(unit, "(I12)") kib
++         CLOSE(unit)
++      END SUBROUTINE note_rss_after_exec
++
++      SUBROUTINE note_force_evaluation()
++         ! One tally per force evaluation. Forces are not changed.
++         CHARACTER(LEN=4096) :: count_path
++         INTEGER :: path_len, stat, unit
++         INTEGER, SAVE :: seen = 0
++         CALL GET_ENVIRONMENT_VARIABLE( &
++            "IPI_FORCE_COUNT", count_path, path_len, stat)
++         IF (stat /= 0 .OR. path_len <= 0) RETURN
++         seen = seen + 1
++         OPEN(NEWUNIT=unit, FILE=count_path(1:path_len), &
++            STATUS="REPLACE", ACTION="WRITE", IOSTAT=stat)
++         IF (stat /= 0) RETURN
++         WRITE(unit, "(I12)") seen
++         CLOSE(unit)
++      END SUBROUTINE note_force_evaluation
++
+       SUBROUTINE build_extras()
+          ! Builds the JSON 'extras' string (dipole / friction / committee data)
+          ! into extras_buf/extras_len, so the socket and MPI paths return

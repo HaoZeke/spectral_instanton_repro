@@ -892,3 +892,5 @@ tmbootpicker.efi
 !**/Cargo.lock
 !**/testdata/
 !**/testdata/**
+
+/scripts/si/data/*.npz

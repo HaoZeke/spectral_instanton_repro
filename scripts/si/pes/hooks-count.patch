@@ -1,0 +1,34 @@
+--- hooks.f90
++++ hooks.f90
+@@ -569,6 +569,7 @@
+       integer, intent(in) :: n, iproc
+       double precision :: V00, STP2, XOLD, V10, XIOLD, XJOLD, V11, VN1N1, V1N1
+       integer :: i, j
++      call cbe_count_hess()
+ !
+       CALL EHOOK(0,iproc)
+ !
+@@ -633,6 +634,7 @@
+       integer, intent(in) :: nend
+       double precision :: XXI(n3tm), f2(n3tm), h
+       integer :: i, j, iproc
++      call cbe_count_hess()
+ !
+       H = DLX
+ !
+@@ -694,6 +696,7 @@
+       double precision, intent(inout) :: xii(n3tm),fmat(n3tm,n3tm)
+       double precision :: dx0(n3tm), h2
+       integer :: i, j, iproc
++      call cbe_count_hess()
+ !
+ !     save original gradient
+ !
+@@ -754,6 +757,7 @@
+       double precision :: sstp
+       double precision :: xxi(n3tm), dx0(n3tm), h2
+       integer :: i, j
++      call cbe_count_hess()
+ !
+ !     Save initial geometry and gradient so it can be restored at the end
+ !

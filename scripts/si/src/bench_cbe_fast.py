@@ -39,17 +39,17 @@ from spectral import (  # noqa: E402
 from stats import bootstrap_median  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
-SADDLE = Path(__file__).resolve().parents[1] / "data" / "cbe_saddle.npz"
-OUT = REPO / "data" / "cbe-analytic.json"
-REFERENCE = REPO / "data" / "h2h-analytic.json"
+SADDLE = REPO / "records/scripts/si/data/cbe_saddle.npz"
+OUT = REPO / "results" / "checks" / "cbe-analytic.json"
+REFERENCE = REPO / "records" / "data" / "h2h-analytic.json"
 TEMPERATURES = (150.0, 300.0)
 RUNS = 11
 
 
-def score_at(coeff, beta, counter, x_ts, e_ts, h_ts, nq):
+def score_at(coeff, beta, counter, x_ts, e_ts, h_ts, nq, surface=evaluate):
     kinetic, b_int = kinetic_integrals(coeff, beta, MASSES)
     phase = 0.5 * math.log(2.0 * math.pi * b_int)
-    w, x = fluctuation_samples(coeff, beta, MASSES, evaluate, counter, nq)
+    w, x = fluctuation_samples(coeff, beta, MASSES, surface, counter, nq)
     e = energies(x)
     counter.energy += x.shape[0]
     action = float(np.sum(e - e_ts) * (beta / x.shape[0]) + kinetic)
@@ -84,28 +84,36 @@ def score_at(coeff, beta, counter, x_ts, e_ts, h_ts, nq):
     }
 
 
-def score(coeff, beta, counter, x_ts, e_ts, h_ts):
+def score(coeff, beta, counter, x_ts, e_ts, h_ts, surface=evaluate):
     """Hill score, with the sample count doubled until the window search finds a window."""
     nq = fluctuation_nq(coeff.shape[0])
     while True:
         try:
-            return score_at(coeff, beta, counter, x_ts, e_ts, h_ts, nq), nq
+            return score_at(coeff, beta, counter, x_ts, e_ts, h_ts, nq, surface), nq
         except SamplesTooCoarse:
             nq *= 2
 
 
-def run(temperature):
+def run(temperature, derivative_scale=1.0):
+    def surface(x, deriv):
+        e, g, h = evaluate(x, deriv)
+        if g is not None:
+            g = derivative_scale * g
+        if h is not None:
+            h = derivative_scale * h
+        return e, g, h
+
     counter = CallCounter()
     t0 = time.perf_counter()
     z = np.load(SADDLE)
     x_ts, e_ts = z["x"], float(z["e"])
-    h_ts = hessians(x_ts[None, :], step=HESS_STEP, force="analytic")[0]
+    h_ts = derivative_scale * hessians(x_ts[None, :], step=HESS_STEP, force="analytic")[0]
     counter.add(1, 2)
     mode, _ = imaginary_mode(h_ts, MASSES)
     beta = 1.0 / (KB_DEFAULT * temperature)
-    coeff, _, path = find_instanton(x_ts, e_ts, h_ts, mode, MASSES, beta, evaluate, counter,
+    coeff, _, path = find_instanton(x_ts, e_ts, h_ts, mode, MASSES, beta, surface, counter,
                                     action_tolerance())
-    scored, nq = score(coeff, beta, counter, x_ts, e_ts, h_ts)
+    scored, nq = score(coeff, beta, counter, x_ts, e_ts, h_ts, surface)
     return coeff, path, {
         "wall_seconds": time.perf_counter() - t0,
         "calls": counter.as_dict(),
@@ -136,6 +144,7 @@ def pack(runs, path, reference):
 
 
 def main():
+    OUT.parent.mkdir(exist_ok=True, parents=True)
     host = begin()
     reference = json.loads(REFERENCE.read_text())["reference"]
     out = {"host": host, "command": "python3 scripts/si/src/bench_cbe_fast.py",
@@ -151,7 +160,7 @@ def main():
                   f"kappa {rec['score']['kappa']!r} K {rec['cosine_modes']} J {rec['score']['modes']}",
                   flush=True)
         out["t" + key] = pack(runs, path, reference[key])
-        np.save(REPO / "data" / f"orbit-cbe{key}-k{coeff.shape[0]}.npy", coeff)
+        np.save(OUT.parent / f"orbit-cbe{key}-k{coeff.shape[0]}.npy", coeff)
         OUT.write_text(json.dumps(out, indent=2) + "\n")
     finish(out["host"])
     OUT.write_text(json.dumps(out, indent=2) + "\n")

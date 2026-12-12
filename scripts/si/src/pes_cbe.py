@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[3] / "build" / "pes"
 AMU = 1822.8885
 # i-PI Elements.mass_list, electron masses. Order H, C, H, H, H, H as in ch4h.xyz.
 _M_ATOM = np.array([1.00794, 12.0107, 1.00794, 1.00794, 1.00794, 1.00794]) * AMU

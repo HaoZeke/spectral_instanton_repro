@@ -132,3 +132,5 @@ rule borane:
         PRODUCTS["borane"]
     shell:
         "cp {input.illustrations:q} results/figures/"
+
+include: "workflow/cbe.smk"

@@ -244,12 +244,20 @@ rule coupled_solver:
 
 
 rule jet_rings:
-    """Build the ring solver and converge 100, 150 and 300 K through 16384 beads."""
+    """Compare two starting orbits and two gradient stops at each inverse temperature."""
+    input:
+        expand("results/fresh/jet-rings-{trial}.json", trial=["matched", "nominal", "loose"])
+
+
+rule ring_trial:
+    """Converge 100, 150 and 300 K through 16384 beads at fixed beta."""
+    wildcard_constraints:
+        trial="matched|nominal|loose"
     input:
         "workflow/rings.py", "workflow/compiled.py", "workflow/software.py", "workflow/audit.py",
         "config/software.sha256", "build/verified.json", SOFTWARE_FILES
     output:
-        "results/fresh/jet-rings.json"
+        "results/fresh/jet-rings-{trial}.json"
     threads: 16
     shell:
-        "CARGO_BUILD_JOBS={threads} " + PY + "{input[0]:q} {output:q}"
+        "CARGO_BUILD_JOBS={threads} " + PY + "{input[0]:q} {output:q} {wildcards.trial:q}"

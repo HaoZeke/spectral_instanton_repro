@@ -17,6 +17,13 @@ KB = 3.1668152e-6
 SOLVER_KB = 3.1668115634556e-6
 START = {300: 64, 150: 128, 100: 256}
 STOP = 16384
+# All trials use the same beta for the ring. Only the starting orbit and the
+# stopping request change. At large N, spring differences limit the residual.
+TRIALS = {
+    "loose": (KB / SOLVER_KB, 1e-10),
+    "matched": (KB / SOLVER_KB, 1e-12),
+    "nominal": (1.0, 1e-12),
+}
 
 
 def ladder(temperature, entries):
@@ -35,7 +42,8 @@ def ladder(temperature, entries):
     return record
 
 
-def run(output):
+def run(output, trial):
+    ratio, target = TRIALS[trial]
     verify_software(manifest("config/software.sha256"))
     crate = Path(f"Software/releases/{TAG}/crates/spectral-instanton").resolve()
     env = os.environ.copy()
@@ -53,17 +61,18 @@ def run(output):
             while n <= STOP:
                 counts.append(str(n))
                 n *= 2
-            cmd = [executable, "--temperature", repr(temperature * (KB / SOLVER_KB)),
+            cmd = [executable, "--temperature", repr(temperature * ratio),
                    "--saddle", crate / "testdata/cbe_saddle_x.f64", "--beads", ",".join(counts),
-                   "--target", "1e-10", "--beta", repr(1 / (KB * temperature))]
+                   "--target", repr(target), "--beta", repr(1 / (KB * temperature))]
             raw = subprocess.check_output(cmd, env=env, text=True, cwd=directory)
             rows = [json.loads(line) for line in raw.splitlines() if line.startswith("{")]
-            path = Path(f"build/cbe-ring-{temperature}.json")
+            path = Path(f"build/cbe-ring-{trial}-{temperature}.json")
             path.write_text(json.dumps(rows, indent=2) + "\n")
             records[str(temperature)] = ladder(temperature, rows)
             print(temperature, rows[-1], flush=True)
-        output.write_text(json.dumps(dict(tag=TAG, record_beta=records), indent=2) + "\n")
+        report = dict(tag=TAG, trial=trial, target=target, record_beta=records)
+        output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]))
+    run(Path(sys.argv[1]), sys.argv[2])

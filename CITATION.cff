@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+title: "Dealiased and chirped cosine instantons with a Hill determinant for ring-polymer tunneling factors: reproducibility package"
+message: "Please cite this reproducibility package when using the workflow or its records."
+type: software
+authors:
+  - family-names: Goswami
+    given-names: Rohit
+    affiliation: "TurtleTech ehf., Reykjavik, Iceland"
+    orcid: "https://orcid.org/0000-0002-2393-8056"
+version: 1.0.0
+doi: 10.5281/zenodo.25122920
+repository-code: "https://github.com/HaoZeke/spectral_instanton_repro"
+license: MIT

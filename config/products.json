@@ -122,5 +122,9 @@
     "results/checks/hydrogen.json",
     "results/csv/h3-sensitivity.csv",
     "results/hydrogen.tex"
+  ],
+  "coupled": [
+    "results/coupled.tex",
+    "results/csv/coupled-beta.csv"
   ]
 }

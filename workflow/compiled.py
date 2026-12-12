@@ -14,12 +14,10 @@ from records import manifest
 from software import check as verify_software
 
 
-def build(root, sources):
-    """Build the driver as a Cargo example in a private copy of the exact source tag."""
+def compiler_environment(root, env):
     tools = root / "bin"
     tools.mkdir()
     prefix = Path(sys.executable).resolve().parent.parent
-    env = os.environ.copy()
     for alias, compiler in (("cc", "gcc"), ("gcc", "gcc"), ("gfortran", "gfortran")):
         executable = shutil.which("x86_64-conda-linux-gnu-" + compiler)
         if executable:
@@ -29,6 +27,12 @@ def build(root, sources):
     for var in ("LIBRARY_PATH", "LD_LIBRARY_PATH"):
         env[var] = os.pathsep.join(filter(None, [str(prefix / "lib"), env.get(var)]))
     env.setdefault("CARGO_TARGET_DIR", str(Path("build/cargo-spectral-instanton").resolve()))
+    return env
+
+
+def build(root, sources):
+    """Build the driver as a Cargo example in a private copy of the exact source tag."""
+    env = compiler_environment(root, os.environ.copy())
     for name in sources:
         rel = Path(name)
         if rel.parts[0] != "spectral-instanton":

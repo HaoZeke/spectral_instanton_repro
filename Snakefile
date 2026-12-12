@@ -218,3 +218,26 @@ rule call_switches:
     threads: 4
     shell:
         "CARGO_BUILD_JOBS={threads} " + PY + "workflow/compiled.py {output:q}"
+
+
+rule coupled:
+    """Compare the archived well at nominal temperature and matched inverse temperature."""
+    input:
+        "workflow/coupled.py", "workflow/audit.py", "measurements/coupled-beta.json"
+    output:
+        PRODUCTS["coupled"]
+    shell:
+        PY + "{input[0]:q}"
+
+
+rule coupled_solver:
+    """Recompute all four coupled-well comparisons from the tagged solver."""
+    input:
+        "workflow/coupled.py", "workflow/compiled.py", "workflow/software.py",
+        "workflow/audit.py", "measurements/coupled-beta.json", "config/software.sha256",
+        SOFTWARE_FILES
+    output:
+        "results/fresh/coupled-beta.json"
+    threads: 4
+    shell:
+        "CARGO_BUILD_JOBS={threads} " + PY + "{input[0]:q} {output:q}"

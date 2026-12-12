@@ -647,7 +647,7 @@ def main() -> None:
             rust_env["LD_LIBRARY_PATH"] = rust_env["SI_RUST_LD_PATH"] + (":" + rust_env["LD_LIBRARY_PATH"] if rust_env.get("LD_LIBRARY_PATH") else "")
         for _ in range(args.samples):
             # Pass the temperature that reproduces the reference beta under the crate constant.
-            t_arg = repr(float(t_str) * KB_IPI / KB_CODATA_2018) if route == "cbe" else t_str
+            t_arg = repr(float(t_str) * (KB_IPI / KB_CODATA_2018))
             cmd = [str(args.h2h_host_bin), route, t_arg]
             if route == "cbe":
                 cmd.extend([str(args.cbe_lib), str(args.saddle_f64)])

@@ -13,7 +13,6 @@ import time
 from pathlib import Path
 
 import numpy as np
-from pyscf import cc, dft, gto, scf
 from scipy.interpolate import RectBivariateSpline
 from scipy.linalg import cho_factor, cho_solve
 from scipy.optimize import minimize
@@ -152,6 +151,8 @@ class HeteroscedasticSymDeltaGP:
 
 
 def eval_pyscf_h3(r1: float, r2: float, phi: float = 0.0, do_ccsdt: bool = False):
+    from pyscf import cc, dft, gto, scf
+
     if r1 > 4.2 and r2 > 4.2:
         return (-1.5015, -1.4999) if do_ccsdt else -1.5015
     c = np.array([[0.0, 0.0, -r1], [0.0, 0.0, 0.0], [r2 * math.sin(phi), 0.0, r2 * math.cos(phi)]])
@@ -161,6 +162,8 @@ def eval_pyscf_h3(r1: float, r2: float, phi: float = 0.0, do_ccsdt: bool = False
     mf.conv_tol = 1e-9
     mf.max_cycle = 80
     mf.run()
+    if not mf.converged:
+        raise ArithmeticError(f"PBE0 failed at {r1}, {r2}, {phi}")
     e_pbe0 = float(mf.e_tot)
     if not do_ccsdt:
         return e_pbe0
@@ -168,9 +171,13 @@ def eval_pyscf_h3(r1: float, r2: float, phi: float = 0.0, do_ccsdt: bool = False
     mf_hf.conv_tol = 1e-9
     mf_hf.max_cycle = 80
     mf_hf.run()
+    if not mf_hf.converged:
+        raise ArithmeticError(f"UHF failed at {r1}, {r2}, {phi}")
     mycc = cc.UCCSD(mf_hf)
     mycc.max_cycle = 60
     mycc.run()
+    if not mycc.converged:
+        raise ArithmeticError(f"CCSD failed at {r1}, {r2}, {phi}")
     return e_pbe0, float(mycc.e_tot + mycc.ccsd_t())
 
 
@@ -318,7 +325,13 @@ def solve_2d_spectral_instanton(e_r12_fn, r_ts: float, e_ts: float, om_b: float,
     phase = 0.5 * (math.log(2.0 * np.pi) + math.log(max(B_int, 1e-30)))
     sinh_sum = math.log(2.0 * math.sinh(0.5 * beta * om_sym))
     ln_kappa = log_det + phase + sinh_sum - S_tot
-    return {"S_tot": S_tot, "n_neg": n_neg, "ln_kappa": ln_kappa, "kappa": math.exp(min(max(ln_kappa, -500.0), 500.0))}
+    forces = np.array([grad_hess_su(s, u)[1] for s, u in xs])
+    resid = (beta / np.pi) * cos_mat.T @ (w[:, None] * forces)
+    resid[1:] += 0.5 * beta * nu[1:, None]**2 * (m[None, :] * C[1:, :])
+    max_residual = float(np.max(np.abs(resid * inv_sm[None, :])))
+    return {"S_tot": S_tot, "n_neg": n_neg, "ln_kappa": ln_kappa,
+            "kappa": math.exp(ln_kappa), "max_residual": max_residual,
+            "stationary_index_one": n_neg == 1 and max_residual < 1e-7}
 
 
 def evaluate_surface_kinetics(e_r12_fn, kphi_ts: float, compute_spectral: bool = True):
@@ -471,9 +484,9 @@ def main() -> None:
     kphi_gp = 2.0 * (gp.predict_r12(1.757, 1.757, dphi)[0] - gp.predict_r12(1.757, 1.757, 0.0)[0]) / (dphi ** 2)
     kphi_dmc = grid_data["kphi_pbe0"] + kphi_gp
 
-    pbe0_props = evaluate_surface_kinetics(lambda r1, r2: float(spl_pbe0(r1, r2, grid=False)), grid_data["kphi_pbe0"], compute_spectral=True)
-    ccsdt_props = evaluate_surface_kinetics(lambda r1, r2: float(spl_ccsdt(r1, r2, grid=False)), grid_data["kphi_ccsdt"], compute_spectral=True)
-    dmc_gp_props = evaluate_surface_kinetics(lambda r1, r2: float(spl_pbe0(r1, r2, grid=False)) + gp.predict_r12(r1, r2)[0], kphi_dmc, compute_spectral=True)
+    pbe0_props = evaluate_surface_kinetics(lambda r1, r2: spl_pbe0(r1, r2, grid=False).item(), grid_data["kphi_pbe0"], compute_spectral=True)
+    ccsdt_props = evaluate_surface_kinetics(lambda r1, r2: spl_ccsdt(r1, r2, grid=False).item(), grid_data["kphi_ccsdt"], compute_spectral=True)
+    dmc_gp_props = evaluate_surface_kinetics(lambda r1, r2: spl_pbe0(r1, r2, grid=False).item() + gp.predict_r12(r1, r2)[0], kphi_dmc, compute_spectral=True)
 
     alphas = gp.sample_posterior_alphas(n_draws=args.draws, seed=7)
     barriers_post, tc_post, kuu_post, mep_post = [], [], [], []
@@ -484,7 +497,7 @@ def main() -> None:
             gp.predict_r12(1.757, 1.757, dphi, alpha_vec=a_s)[0] - gp.predict_r12(1.757, 1.757, 0.0, alpha_vec=a_s)[0]
         ) / (dphi ** 2)
         pr = evaluate_surface_kinetics(
-            lambda r1, r2, _a=a_s: float(spl_pbe0(r1, r2, grid=False)) + gp.predict_r12(r1, r2, alpha_vec=_a)[0],
+            lambda r1, r2, _a=a_s: spl_pbe0(r1, r2, grid=False).item() + gp.predict_r12(r1, r2, alpha_vec=_a)[0],
             kphi_s,
             compute_spectral=False,
         )

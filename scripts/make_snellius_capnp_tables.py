@@ -555,6 +555,7 @@ def write_competitors_table(rep_comp, macros: dict[str, str]) -> None:
                     macros["comp.cbe150.rustSec"] = f"{e.wallSeconds:.2f}"
                     raw["cbe150.rust"] = e.wallSeconds
                     macros["comp.cbe150.rustGrads"] = _equiv(e)
+                    macros["comp.cbe150.rustErr"] = rf"\num{{{e.relError:+.2e}}}"
                 elif e.variant in ("cosine-galerkin", "cosine-galerkin-py"):
                     macros["comp.cbe150.pySec"] = f"{e.wallSeconds:.2f}"
                     raw["cbe150.py"] = e.wallSeconds

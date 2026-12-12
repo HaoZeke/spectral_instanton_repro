@@ -32,6 +32,8 @@ gcc_linux-64 = ">=13"
 libblas = "*"
 liblapack = "*"
 uv = ">=0.9"
+git = ">=2.40"
+curl = ">=8"
 
 [pypi-dependencies]
 cmake = "==3.31.6"

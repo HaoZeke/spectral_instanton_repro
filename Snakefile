@@ -98,7 +98,8 @@ rule packed:
 
 rule numbers:
     input:
-        NUMERIC, "CONSTANTS.tsv", "build/verified.json", "results/snellius-nums.tex", COMMON
+        NUMERIC, "CONSTANTS.tsv", "build/verified.json", "results/snellius-nums.tex",
+        "results/checks/records.json", COMMON
     output:
         PRODUCTS["numbers"]
     shell:

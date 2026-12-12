@@ -160,13 +160,72 @@ def hydrogen(doc):
     return dict(fixed_fit_rmse_kcal=rmse, rates=results)
 
 
+def malonaldehyde():
+    """Compare the orbit searches separately from the reported rate calculation."""
+    gp = read("records/data/gp-run7.json")
+    production = read("records/data/malo-spectral.json")
+    sc = production["score"]
+    q = production["nq"]
+    corrections = sc["log_rot"] + sc["log_2sinh"]
+    close(sc["phase"], 0.5 * math.log(2 * math.pi * sc["b_int"]), "phase normalization")
+    close(sc["log_kappa"], sc["raw"] - sc["action"] + sc["phase"] + corrections,
+          "malonaldehyde log factor")
+    close(sc["kappa"], math.exp(sc["log_kappa"]), "malonaldehyde factor")
+    check(sc["cutoff_test_met"] and 4 * sc["modes"] < q, "malonaldehyde Hill cutoff")
+    for step in sc["cutoff_tried"]:
+        check(4 * step["modes"] < q, "aliased trial window")
+    final = sc["cutoff_tried"][-1]
+    check(final["test_met"] and final["modes"] == sc["modes"], "last accepted window")
+    check(max(final["bound"], final["third_band"]) < sc["cutoff_tolerance"],
+          "malonaldehyde estimated tails")
+
+    direct, surrogate = gp["direct"], gp["gp"]
+    comparison = surrogate["kappa"]
+    last = direct["stages"][-1]
+    other = surrogate["stages"][-1]
+    check(last["nq"] == comparison["nq"], "different grids in direct and GP evaluations")
+    check(direct["calls"] == last["calls"], "direct search ledger")
+    check(last["K"] == other["K"] == gp["final_direct_K"], "different orbit sizes")
+    close(last["kappa"], direct["kappas"][-1], "direct diagnostic")
+    close(comparison["kappa"], math.exp(comparison["log_kappa"]), "GP diagnostic")
+    for key in ("gradient", "hessian", "displaced_gradients", "gradient_evaluations"):
+        check(other["calls"][key] + comparison["hill"][key] == surrogate["calls"][key],
+              f"GP search plus final determinant: {key}")
+    d_steps = []
+    prev = 0
+    for stage, trial in zip(direct["stages"], surrogate["stages"], strict=True):
+        check(stage["K"] == trial["K"] and trial["converged"], "different orbit ladder")
+        calls = stage["calls"]
+        panels = 2 * stage["K"] + 1
+        steps, extra = divmod(calls["hessian"] - prev, panels)
+        check(steps > 0 and not extra, "inconsistent Jacobian sampling")
+        prev = calls["hessian"]
+        check(calls["gradient"] + calls["displaced_gradients"] == calls["gradient_evaluations"],
+              "direct gradient count")
+        d_steps.append(steps)
+    total = direct["calls"]["gradient_evaluations"]
+    used = other["calls"]["gradient_evaluations"]
+
+    # Subtract the recorded terms without assuming that both calculations
+    # use identical saddle or rotational normalizations.
+    delta = comparison["log_kappa"] - sc["log_kappa"]
+    phase = 0.5 * math.log(other["b_int"] / sc["b_int"])
+    raw = comparison["raw"] - sc["raw"]
+    action = comparison["action"] - sc["action"]
+    return dict(search_gradient_ratio=total / used, direct_newton_steps=d_steps,
+                grid=last["nq"], reported_grid=q, shared_grid_rel=comparison["kappa"]/last["kappa"]-1,
+                search_to_reported_relative=math.expm1(delta), log_difference=delta,
+                change_in_raw=raw, change_in_action=action, change_in_phase=phase,
+                unassigned_log_difference=delta - (raw - action + phase))
+
+
 def records():
     stored = eckart(read("records/data/worked-eckart.json"))
     computed = read("results/checks/eckart.json")
     for key in ("first_sampled_K", "first_sampled_J", "log_kappa"):
         close(stored[key], computed[key], key)
     ref = cbe(read("records/data/records/cbe-jet-ring.json"))
-    return dict(eckart=stored, cbe=ref, switches=switches(ref),
+    return dict(eckart=stored, cbe=ref, switches=switches(ref), malonaldehyde=malonaldehyde(),
                 hydrogen=hydrogen(read("records/benchmarks/qmc_h3_diagnostics.json")))
 
 

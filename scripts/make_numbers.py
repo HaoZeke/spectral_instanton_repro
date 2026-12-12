@@ -932,9 +932,10 @@ def gp_numbers():
     assert search + hill["gradient"] + gc["displaced_gradients"] == gc["gradient_evaluations"]
     put("gp.search", num(str(search)))
     put("gp.searchHess", num(str(gc["hessian"] - hill["hessian"])))
-    # The direct total also holds a Hill grid at every stage from K=14 on, so
-    # only the two searches are compared. Wall times are printed only from
-    # the interleaved block. A stored single run is not a reported time.
+    # The increments in direct Hessian counts are multiples of each
+    # stage's 2K+1 nodes. The GP ledger includes its final Hill calculation.
+    # Search costs exclude that calculation. Only the interleaved block
+    # supplies wall times.
     gp = cost_arm("gp")
     if gp:
         put("gp.gpSec", with_iqr(gp["seconds"]["median"], gp["seconds"]["q1_type7"], gp["seconds"]["q3_type7"]))
@@ -958,6 +959,11 @@ def gp_numbers():
     last_gp, last_dir = g["gp"]["stages"][-1], g["direct"]["stages"][-1]
     assert last_gp["K"] == last_dir["K"] == g["final_direct_K"]
     put("gp.bRel", sci(abs(last_gp["b_int"] / last_dir["b_int"] - 1.0), 2))
+    audit = json.loads((ROOT / "results/checks/records.json").read_text())["malonaldehyde"]
+    assert abs(audit["search_gradient_ratio"] - d["gradient_evaluations"] / search) < 1e-12
+    put("gp.relativePct", fixed(100 * audit["search_to_reported_relative"], 3))
+    put("gp.logGap", fixed(audit["log_difference"], 4))
+    put("gp.remainder", fixed(audit["unassigned_log_difference"], 4))
     put("gp.nTrain", num(str(last_gp["n_train"])))
     if gp:
         put("gp.lastSec", with_iqr(gp["last"]["median"], gp["last"]["q1_type7"], gp["last"]["q3_type7"]))

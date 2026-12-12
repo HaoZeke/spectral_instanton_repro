@@ -52,15 +52,15 @@ def inv_dist_features(coords_bohr: np.ndarray) -> np.ndarray:
 
 
 class HeteroscedasticSymDeltaGP:
-    """Exchange-symmetric GPRidge inverse-distance GP with exact heteroscedastic DMC variance."""
+    """Exchange-symmetric inverse-distance GP with per-point DMC noise estimates."""
 
-    def __init__(self, X_coords: list[np.ndarray], y_delta: np.ndarray, sigma_y: np.ndarray):
+    def __init__(self, X_coords: list[np.ndarray], y_delta: np.ndarray, sigma_y: np.ndarray, *, prior="recorded"):
         self.Q = np.array([inv_dist_features(c) for c in X_coords], dtype=float)
         self.Q_swap = self.Q[:, [1, 0, 2]]
         self.mu0 = float(y_delta[0])
         self.y = np.asarray(y_delta, dtype=float) - self.mu0
         self.var_y = np.asarray(sigma_y, dtype=float) ** 2
-        self._fit_hyperparameters()
+        self._fit_hyperparameters(prior)
 
     def _kernel_matrix(self, Q1: np.ndarray, Q2: np.ndarray, Q2_sw: np.ndarray, sf2: float, ell: np.ndarray) -> np.ndarray:
         inv_l = np.array([1.0 / ell[0], 1.0 / ell[0], 1.0 / ell[1]])
@@ -68,14 +68,19 @@ class HeteroscedasticSymDeltaGP:
         d2 = (Q1[:, None, :] - Q2_sw[None, :, :]) * inv_l[None, None, :]
         return 0.5 * sf2 * (np.exp(-0.5 * np.sum(d1 ** 2, axis=-1)) + np.exp(-0.5 * np.sum(d2 ** 2, axis=-1)))
 
-    def _fit_hyperparameters(self):
-        # Data-driven empirical-Bayes scales (zero hardcoded system-specific magic centers)
+    def _fit_hyperparameters(self, prior):
         y_scale = max(float(np.std(self.y)), float(np.sqrt(np.mean(self.var_y))), 1e-6)
         log_sf_emp = math.log(y_scale)
         q_diffs = np.abs(self.Q[:, None, :] - self.Q[None, :, :])
         pos_q = q_diffs[q_diffs > 0.0]
         log_ell_emp = math.log(float(np.median(pos_q))) if pos_q.size else 0.0
         jitter = max(float(np.finfo(float).eps) * (y_scale ** 2), 1e-12)
+        if prior == "recorded":
+            # The deposited fits use absolute log scales in Hartree and inverse bohr.
+            log_sf_emp, log_ell_emp = -4.5, -0.3
+            jitter = 1e-12
+        elif prior != "empirical":
+            raise ValueError(f"Unknown log-scale prior {prior}")
 
         def nll(theta):
             sf2 = math.exp(2.0 * theta[0])
@@ -88,7 +93,7 @@ class HeteroscedasticSymDeltaGP:
                 return 1e12
             alpha = cho_solve(cf, self.y)
             logdet = 2.0 * float(np.sum(np.log(np.diag(cf[0]))))
-            # Weakly informative log-normal prior centered on empirical data scales (sigma_log = sqrt(10))
+            # The quadratic penalty has log-scale standard deviation sqrt(10).
             prior = 0.05 * (theta[0] - log_sf_emp) ** 2 + 0.05 * float(np.sum((theta[1:3] - log_ell_emp) ** 2))
             return 0.5 * float(self.y @ alpha) + 0.5 * logdet + prior
 
@@ -102,6 +107,9 @@ class HeteroscedasticSymDeltaGP:
             [log_sf_emp - 0.5, log_ell_emp - 0.5, log_ell_emp + 0.3],
             [log_sf_emp + 0.5, log_ell_emp + 0.5, log_ell_emp - 0.3],
         )
+        if prior == "recorded":
+            bounds = [(-10.0, -1.5), (-2.0, 2.5), (-2.0, 2.5)]
+            inits = ([-5.0, -0.3, -0.3], [-4.5, -0.8, 0.0], [-5.5, 0.3, 0.3])
         best = None
         for init in inits:
             res = minimize(nll, init, method="L-BFGS-B", bounds=bounds)
@@ -454,6 +462,8 @@ def main() -> None:
     ap.add_argument("--grid-cache", required=True, help="Cache JSON for 2D PBE0+CCSD(T)/aug-cc-pVTZ spline grid")
     ap.add_argument("--out-json", required=True, help="Output diagnostics JSON path")
     ap.add_argument("--draws", type=int, default=200)
+    ap.add_argument("--prior", choices=("recorded", "empirical"), default="recorded",
+                    help="Center the log-scale penalty on the archived values or the data scales.")
     args = ap.parse_args()
 
     dmc_doc = json.loads(Path(args.dmc_json).read_text())
@@ -463,7 +473,7 @@ def main() -> None:
     sig_dmc = np.array([r["sigma_dmc_ha"] for r in recs], dtype=float)
 
     t0 = time.perf_counter()
-    gp = HeteroscedasticSymDeltaGP(coords_list, y_delta, sig_dmc)
+    gp = HeteroscedasticSymDeltaGP(coords_list, y_delta, sig_dmc, prior=args.prior)
     gp_fit_s = time.perf_counter() - t0
     loo_rmse_kcal = math.sqrt(float(np.mean((gp.mu0 + gp.y - gp.loo_mean) ** 2))) * HA_TO_KCAL
     loo_rms_z = math.sqrt(float(np.mean(gp.loo_z ** 2)))
@@ -511,6 +521,9 @@ def main() -> None:
 
     mep_post = np.array(mep_post)
     summary = {
+        "prior": args.prior,
+        "draws": args.draws,
+        "rate_model": "relaxed-path WKB",
         "gp_sf_kcal": math.sqrt(gp.sf2) * HA_TO_KCAL,
         "gp_ell": gp.ell.tolist(),
         "gp_fit_s": gp_fit_s,

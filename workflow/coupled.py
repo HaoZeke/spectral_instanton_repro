@@ -76,11 +76,10 @@ def repeat(path):
     verify_software(manifest("config/software.sha256"))
     crate = Path(f"Software/releases/{TAG}/crates/spectral-instanton").resolve()
     env = os.environ.copy()
-    env.setdefault("CARGO_TARGET_DIR", str(Path("build/cargo-coupled").resolve()))
     env["RAYON_NUM_THREADS"] = "1"
     with tempfile.TemporaryDirectory(dir="build") as directory:
         from compiled import compiler_environment
-        env = compiler_environment(Path(directory).resolve(), env)
+        env = compiler_environment(Path(directory).resolve(), env, "coupled-" + TAG)
         subprocess.run(["cargo", "build", "--release", "--locked", "--bin", "si_h2h_host",
                         "--features", "cbe-surface"], cwd=crate, env=env, check=True)
         executable = Path(env["CARGO_TARGET_DIR"]) / "release" / "si_h2h_host"

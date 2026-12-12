@@ -17,7 +17,7 @@ from software import RELEASES, check as verify_software
 PROFILE_TAG = "jcp-2026.1"
 
 
-def compiler_environment(root, env):
+def compiler_environment(root, env, task):
     tools = root / "bin"
     tools.mkdir()
     prefix = Path(sys.executable).resolve().parent.parent
@@ -29,13 +29,16 @@ def compiler_environment(root, env):
     env["PYTHON"] = sys.executable
     for var in ("LIBRARY_PATH", "LD_LIBRARY_PATH"):
         env[var] = os.pathsep.join(filter(None, [str(prefix / "lib"), env.get(var)]))
-    env.setdefault("CARGO_TARGET_DIR", str(Path("build/cargo-spectral-instanton").resolve()))
+    # Each rule owns its output tree. Network filesystems may not coordinate
+    # Cargo's advisory locks between builds of the same crate from different tags.
+    base = Path(env.get("CARGO_TARGET_DIR", "build/cargo")).resolve()
+    env["CARGO_TARGET_DIR"] = str(base / task)
     return env
 
 
 def build(root, sources, tag):
     """Build the driver as a Cargo example in a private copy of the exact source tag."""
-    env = compiler_environment(root, os.environ.copy())
+    env = compiler_environment(root, os.environ.copy(), "profile-" + tag)
     prefix = Path(RELEASES[tag])
     for name in sources:
         rel = Path(name)

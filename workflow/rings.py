@@ -47,10 +47,9 @@ def run(output, trial):
     verify_software(manifest("config/software.sha256"))
     crate = Path(f"Software/releases/{TAG}/crates/spectral-instanton").resolve()
     env = os.environ.copy()
-    env.setdefault("CARGO_TARGET_DIR", str(Path("build/cargo-ring").resolve()))
     env["RAYON_NUM_THREADS"] = os.environ.get("CARGO_BUILD_JOBS", "1")
     with tempfile.TemporaryDirectory(dir="build") as directory:
-        env = compiler_environment(Path(directory).resolve(), env)
+        env = compiler_environment(Path(directory).resolve(), env, "rings-" + trial)
         subprocess.run(["cargo", "build", "--release", "--locked", "--bin", "si-cbe-ring",
                         "--features", "cbe-surface"], cwd=crate, env=env, check=True)
         executable = Path(env["CARGO_TARGET_DIR"]) / "release" / "si-cbe-ring"

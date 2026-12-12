@@ -241,3 +241,15 @@ rule coupled_solver:
     threads: 4
     shell:
         "CARGO_BUILD_JOBS={threads} " + PY + "{input[0]:q} {output:q}"
+
+
+rule jet_rings:
+    """Build the ring solver and converge 100, 150 and 300 K through 16384 beads."""
+    input:
+        "workflow/rings.py", "workflow/compiled.py", "workflow/software.py", "workflow/audit.py",
+        "config/software.sha256", "build/verified.json", SOFTWARE_FILES
+    output:
+        "results/fresh/jet-rings.json"
+    threads: 16
+    shell:
+        "CARGO_BUILD_JOBS={threads} " + PY + "{input[0]:q} {output:q}"

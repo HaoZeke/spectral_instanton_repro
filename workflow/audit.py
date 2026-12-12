@@ -57,9 +57,9 @@ def eckart(data):
                 finest_hill_error=hill[-1]["closure_exact_tail"])
 
 
-def cbe(doc):
+def cbe(doc, temperatures=("150", "300")):
     output = {}
-    for temp in ("150", "300"):
+    for temp in temperatures:
         ladder = doc["record_beta"][temp]
         header, rungs = ladder["header"], ladder["rungs"]
         beta = header["beta"]

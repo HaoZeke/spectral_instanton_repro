@@ -95,5 +95,10 @@
   ],
   "matched_plot": [
     "results/figures/fig-h2h-matched.pdf"
+  ],
+  "joint": [
+    "results/csv/eckart-joint.csv",
+    "results/checks/joint.json",
+    "results/joint.tex"
   ]
 }

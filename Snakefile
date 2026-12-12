@@ -172,3 +172,13 @@ rule presub11_bench_d_ipi_lean:
         "scripts/si/src/bench_presub11_lean.py --ipi-root \"${{IPI:?}}\" "
         "--scratch {params.scratch:q} --samples-output {output.samples:q} "
         "--summary-output {output.summary:q} --core \"${{BENCH_CORE:-0}}\" --cycles 6"
+
+
+rule joint:
+    input:
+        "workflow/joint.py", "workflow/audit.py", "scripts/worked_eckart.py",
+        "results/checks/worked-eckart.json"
+    output:
+        PRODUCTS["joint"]
+    shell:
+        PY + "{input[0]:q}"

@@ -285,3 +285,17 @@ rule corrected_solver:
     threads: 8
     shell:
         "CARGO_BUILD_JOBS={threads} " + PY + "{input[0]:q} {output:q}"
+
+
+rule precision:
+    """Compare archived and refined solvers with all ring extrapolation endpoints."""
+    input:
+        "workflow/precision.py", "workflow/refined.py", "workflow/compiled.py",
+        "workflow/audit.py", "workflow/rings.py", "workflow/software.py",
+        "config/software.json", "scripts/si/call_switches/main.rs", "build/verified.json",
+        "measurements/refined-profile.txt",
+        expand("measurements/jet-rings-{trial}.json", trial=["matched", "nominal", "loose"])
+    output:
+        PRODUCTS["precision"]
+    shell:
+        PY + "{input[0]:q}"

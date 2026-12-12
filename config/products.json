@@ -131,5 +131,12 @@
     "results/figures/fig-modes.pdf",
     "results/checks/eckart-modes.json",
     "results/csv/eckart-modes.csv"
+  ],
+  "precision": [
+    "results/checks/precision.json",
+    "results/csv/cbe-ring-sensitivity.csv",
+    "results/csv/cbe-checked-switches.csv",
+    "results/precision.tex",
+    "results/tables/si-solver.tex"
   ]
 }

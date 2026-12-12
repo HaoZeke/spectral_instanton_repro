@@ -1,0 +1,41 @@
+solver_tag=jcp-2026.2 core=11
+model name	: AMD EPYC 7713 64-Core Processor
+rustc 1.89.0 (29483883e 2025-08-04)
+libcbe_sha256=bac4a6c367f4c5adfd8703ec729609c54571969400ade60ae3c723b85a3016b4
+driver_sha256=0ec948733b5daa6fd75b06560c0dc61c95dbceaa715e72ab0e65093869410e3f
+rep=1 CALL_SWITCHES interp=false root=false T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=2335 equivalents=6932 wall=0.404
+rep=1 CALL_SWITCHES interp=false root=false T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=14607 hvps=13459 equivalents=41525 wall=3.206
+rep=1 CALL_SWITCHES interp=false root=false T=100 k=128 ln_kappa=28.543903914184 gap=NaN bar=1.23e-7 forces=43274 hvps=32683 equivalents=108640 wall=10.179
+rep=1 CALL_SWITCHES interp=true root=false T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=1759 equivalents=5780 wall=0.273
+rep=1 CALL_SWITCHES interp=true root=false T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=14607 hvps=11155 equivalents=36917 wall=4.259
+rep=1 CALL_SWITCHES interp=true root=false T=100 k=128 ln_kappa=28.543903914186 gap=NaN bar=1.23e-7 forces=43274 hvps=28075 equivalents=99424 wall=33.089
+rep=1 CALL_SWITCHES interp=false root=true T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=2335 equivalents=6932 wall=0.505
+rep=1 CALL_SWITCHES interp=false root=true T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=10120 hvps=10489 equivalents=31098 wall=4.513
+rep=1 CALL_SWITCHES interp=false root=true T=100 k=128 ln_kappa=28.543903914191 gap=NaN bar=1.23e-7 forces=20979 hvps=21037 equivalents=63053 wall=15.206
+rep=1 CALL_SWITCHES interp=true root=true T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=1759 equivalents=5780 wall=0.448
+rep=1 CALL_SWITCHES interp=true root=true T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=10120 hvps=8185 equivalents=26490 wall=7.572
+rep=1 CALL_SWITCHES interp=true root=true T=100 k=128 ln_kappa=28.543903914191 gap=NaN bar=1.23e-7 forces=20979 hvps=16429 equivalents=53837 wall=27.209
+rep=2 CALL_SWITCHES interp=false root=false T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=2335 equivalents=6932 wall=0.318
+rep=2 CALL_SWITCHES interp=false root=false T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=14607 hvps=13459 equivalents=41525 wall=2.804
+rep=2 CALL_SWITCHES interp=false root=false T=100 k=128 ln_kappa=28.543903914184 gap=NaN bar=1.23e-7 forces=43274 hvps=32683 equivalents=108640 wall=9.947
+rep=2 CALL_SWITCHES interp=true root=false T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=1759 equivalents=5780 wall=0.271
+rep=2 CALL_SWITCHES interp=true root=false T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=14607 hvps=11155 equivalents=36917 wall=4.528
+rep=2 CALL_SWITCHES interp=true root=false T=100 k=128 ln_kappa=28.543903914186 gap=NaN bar=1.23e-7 forces=43274 hvps=28075 equivalents=99424 wall=18.853
+rep=2 CALL_SWITCHES interp=false root=true T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=2335 equivalents=6932 wall=0.308
+rep=2 CALL_SWITCHES interp=false root=true T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=10120 hvps=10489 equivalents=31098 wall=2.403
+rep=2 CALL_SWITCHES interp=false root=true T=100 k=128 ln_kappa=28.543903914191 gap=NaN bar=1.23e-7 forces=20979 hvps=21037 equivalents=63053 wall=8.130
+rep=2 CALL_SWITCHES interp=true root=true T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=1759 equivalents=5780 wall=0.272
+rep=2 CALL_SWITCHES interp=true root=true T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=10120 hvps=8185 equivalents=26490 wall=4.521
+rep=2 CALL_SWITCHES interp=true root=true T=100 k=128 ln_kappa=28.543903914191 gap=NaN bar=1.23e-7 forces=20979 hvps=16429 equivalents=53837 wall=17.977
+rep=3 CALL_SWITCHES interp=false root=false T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=2335 equivalents=6932 wall=0.321
+rep=3 CALL_SWITCHES interp=false root=false T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=14607 hvps=13459 equivalents=41525 wall=2.845
+rep=3 CALL_SWITCHES interp=false root=false T=100 k=128 ln_kappa=28.543903914184 gap=NaN bar=1.23e-7 forces=43274 hvps=32683 equivalents=108640 wall=9.990
+rep=3 CALL_SWITCHES interp=true root=false T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=1759 equivalents=5780 wall=0.273
+rep=3 CALL_SWITCHES interp=true root=false T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=14607 hvps=11155 equivalents=36917 wall=4.606
+rep=3 CALL_SWITCHES interp=true root=false T=100 k=128 ln_kappa=28.543903914186 gap=NaN bar=1.23e-7 forces=43274 hvps=28075 equivalents=99424 wall=19.599
+rep=3 CALL_SWITCHES interp=false root=true T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=2335 equivalents=6932 wall=0.310
+rep=3 CALL_SWITCHES interp=false root=true T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=10120 hvps=10489 equivalents=31098 wall=2.457
+rep=3 CALL_SWITCHES interp=false root=true T=100 k=128 ln_kappa=28.543903914191 gap=NaN bar=1.23e-7 forces=20979 hvps=21037 equivalents=63053 wall=8.441
+rep=3 CALL_SWITCHES interp=true root=true T=300 k=16 ln_kappa=2.273406075466 gap=-1.251e-8 bar=5.10e-8 forces=2262 hvps=1759 equivalents=5780 wall=0.273
+rep=3 CALL_SWITCHES interp=true root=true T=150 k=64 ln_kappa=11.450226189030 gap=-1.276e-8 bar=1.24e-7 forces=10120 hvps=8185 equivalents=26490 wall=4.276
+rep=3 CALL_SWITCHES interp=true root=true T=100 k=128 ln_kappa=28.543903914191 gap=NaN bar=1.23e-7 forces=20979 hvps=16429 equivalents=53837 wall=18.065

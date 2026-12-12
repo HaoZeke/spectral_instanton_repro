@@ -79,3 +79,13 @@ rule response:
         PRODUCTS["response"]
     shell:
         PY + "{input[0]:q}"
+
+
+rule response_plots:
+    input:
+        "scripts/model_figures.py", "scripts/illustrate.py", "results/csv/cbe-rate-ratios.csv",
+        "results/checks/half-shift.json", COMMON
+    output:
+        PRODUCTS["response_figures"]
+    shell:
+        PY + "{input[0]:q}"

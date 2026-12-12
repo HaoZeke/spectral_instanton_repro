@@ -124,6 +124,15 @@ def anchors():
     return publish("anchors", rows)
 
 
+def by_temperature(path, prefix):
+    rows = {}
+    for line in Path(path).read_text().splitlines():
+        if line.startswith(prefix):
+            d = dict(v.split("=", 1) for v in line.split() if "=" in v)
+            rows[float(d["T"])] = d
+    return rows
+
+
 def rates():
     """Reconstruct finite sums from individual actions, curvatures and mode products."""
     rows = []
@@ -148,6 +157,10 @@ def rates():
         close(current, sums["one_repeat"], "primitive comparator", rtol=2e-11)
         row = dict(T=int(t), kTST=tst, quantum=quantum, conventional=r["k"]/quantum,
                    first=current/quantum)
+        g = by_temperature("records/benchmarks/goswami_factor_multisystem.txt", "cbe.row ")
+        m = by_temperature("records/data/records/cbe-matched/cbe-matched.txt", "row ")
+        row["flux"] = math.exp(float(g[float(t)]["ln_g"]))*row["conventional"]
+        row["matched"] = math.exp(float(m[float(t)]["ln_kappa_u"]))*tst/quantum
         for n in (2,3,4):
             temp = int(t)*n
             if n == 4:

@@ -113,5 +113,9 @@
     "results/csv/cbe-anchors.csv",
     "results/csv/cbe-rate-ratios.csv",
     "results/csv/cbe-resonance.csv"
+  ],
+  "response_figures": [
+    "results/figures/fig-rate-models.pdf",
+    "results/figures/fig-half-period.pdf"
   ]
 }

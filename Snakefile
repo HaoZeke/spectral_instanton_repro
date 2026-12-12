@@ -192,3 +192,6 @@ rule illustrate:
         PRODUCTS["intro"]
     shell:
         PY + "{input[0]:q}"
+
+
+include: "workflow/hydrogen.smk"

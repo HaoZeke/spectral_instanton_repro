@@ -117,5 +117,10 @@
   "response_figures": [
     "results/figures/fig-rate-models.pdf",
     "results/figures/fig-half-period.pdf"
+  ],
+  "hydrogen": [
+    "results/checks/hydrogen.json",
+    "results/csv/h3-sensitivity.csv",
+    "results/hydrogen.tex"
   ]
 }

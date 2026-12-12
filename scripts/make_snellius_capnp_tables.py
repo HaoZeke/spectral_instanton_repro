@@ -2189,7 +2189,6 @@ def write_qmc_mlip_tables_and_macros(rep_qm, qmc_diag: dict | None, macros: dict
         macros["qmc.h3.fdNoise001"] = f"{fd_noise:.1f}"
         macros["qmc.h3.gpCurvStd"] = f"{qmc_diag['kuu_gp_std_au']:.3f}"
         macros["qmc.h3.sigSaddleHa"] = rf"\num{{{qmc_diag['sig_dmc_saddle_ha']:.1e}}}"
-        macros["qmc.h3.litDmcBar"] = f"{qmc_diag['lit_dmc_barrier_kcal']:.2f}"
 
 
 # ---------------------------------------------------------------------------

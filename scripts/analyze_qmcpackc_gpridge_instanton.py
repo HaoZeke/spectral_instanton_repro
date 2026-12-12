@@ -35,7 +35,6 @@ LIT_H3_EXACT_QD = {
     350.0: 1.71e-15,
     400.0: 6.30e-15,
 }
-LIT_H3_DMC_BARRIER_KCAL = 9.61
 
 
 def inv_dist_features_r12(r1: float, r2: float, phi: float = 0.0) -> np.ndarray:
@@ -113,8 +112,10 @@ class HeteroscedasticSymDeltaGP:
         best = None
         for init in inits:
             res = minimize(nll, init, method="L-BFGS-B", bounds=bounds)
-            if best is None or res.fun < best.fun:
+            if res.success and np.isfinite(res.fun) and (best is None or res.fun < best.fun):
                 best = res
+        if best is None:
+            raise ArithmeticError("No hyperparameter optimization converged")
         self.sf2 = math.exp(2.0 * best.x[0])
         self.ell = np.exp(best.x[1:3])
         self.K = self._kernel_matrix(self.Q, self.Q, self.Q_swap, self.sf2, self.ell)
@@ -206,8 +207,8 @@ def eval_pyscf_h3(r1: float, r2: float, phi: float = 0.0, do_ccsdt: bool = False
     return e_pbe0, float(mycc.e_tot + mycc.ccsd_t())
 
 
-def build_exact_2d_surfaces(cache_path: Path):
-    if cache_path.is_file():
+def build_2d_surfaces(cache_path: Path, *, recompute=False):
+    if cache_path.is_file() and not recompute:
         return json.loads(cache_path.read_text())
     r_grid = np.array([1.15, 1.30, 1.401, 1.56, 1.757, 1.98, 2.35, 3.00, 4.50, 14.0])
     n = len(r_grid)
@@ -363,6 +364,8 @@ def solve_2d_spectral_instanton(e_r12_fn, r_ts: float, e_ts: float, om_b: float,
 
 def evaluate_surface_kinetics(e_r12_fn, kphi_ts: float, compute_spectral: bool = True):
     res_h2 = minimize(lambda r: e_r12_fn(14.0, float(r[0])), [1.401], method="Nelder-Mead", options={"xatol": 1e-5, "fatol": 1e-9})
+    if not res_h2.success:
+        raise ArithmeticError(res_h2.message)
     r_h2 = float(res_h2.x[0])
     e_re = float(res_h2.fun)
     h = 4e-3
@@ -370,6 +373,8 @@ def evaluate_surface_kinetics(e_r12_fn, kphi_ts: float, compute_spectral: bool =
     om_h2 = math.sqrt(max(k_h2, 1e-8) / (0.5 * M_H_AU))
 
     res_ts = minimize(lambda r: e_r12_fn(float(r[0]), float(r[0])), [1.757], method="Nelder-Mead", options={"xatol": 1e-5, "fatol": 1e-9})
+    if not res_ts.success:
+        raise ArithmeticError(res_ts.message)
     r_ts = float(res_ts.x[0])
     e_ts = float(res_ts.fun)
     k_ss = (e_r12_fn(r_ts + h, r_ts + h) - 2.0 * e_ts + e_r12_fn(r_ts - h, r_ts - h)) / (h * h)
@@ -387,6 +392,8 @@ def evaluate_surface_kinetics(e_r12_fn, kphi_ts: float, compute_spectral: bool =
     for idx, u_val in enumerate(u_grid):
         rs = minimize(lambda sv: e_r12_fn(max(float(sv[0]) - u_val, 1.16), max(float(sv[0]) + u_val, 1.16)),
                       [max(s_cur, u_val + 1.38)], method="Nelder-Mead", options={"xatol": 1e-4, "maxiter": 60})
+        if not rs.success:
+            raise ArithmeticError(rs.message)
         s_cur = float(rs.x[0])
         s_mep[idx] = s_cur
         v_mep[idx] = float(rs.fun) - e_re
@@ -479,6 +486,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dmc-json", required=True, help="Input 17-point qmcpackc DMC JSON")
     ap.add_argument("--grid-cache", required=True, help="Cache JSON for 2D PBE0+CCSD(T)/aug-cc-pVTZ spline grid")
+    ap.add_argument("--recompute-grid", action="store_true", help="Replace the grid cache with fresh SCF solutions")
     ap.add_argument("--out-json", required=True, help="Output diagnostics JSON path")
     ap.add_argument("--draws", type=int, default=200)
     ap.add_argument("--prior", choices=("recorded", "empirical"), default="recorded",
@@ -504,7 +512,7 @@ def main() -> None:
         r["gp_loo_mean_ha"] = float(gp.loo_mean[i])
         r["gp_loo_z"] = float(gp.loo_z[i])
 
-    grid_data = build_exact_2d_surfaces(Path(args.grid_cache))
+    grid_data = build_2d_surfaces(Path(args.grid_cache), recompute=args.recompute_grid)
     rg = np.array(grid_data["r_grid"])
     spl_pbe0 = RectBivariateSpline(rg, rg, np.array(grid_data["E_pbe0"]), kx=3, ky=3)
     spl_ccsdt = RectBivariateSpline(rg, rg, np.array(grid_data["E_ccsdt"]), kx=3, ky=3)
@@ -562,7 +570,6 @@ def main() -> None:
         "rates_post_ci95": {str(int(T)): [float(x) for x in np.percentile(rates_post[T], [2.5, 97.5])] for T in rates_post},
         "ln_kappa_post_ci95": {str(int(T)): [float(x) for x in np.percentile(ln_k_post[T], [2.5, 97.5])] for T in ln_k_post},
         "lit_exact_qd": {str(int(T)): v for T, v in LIT_H3_EXACT_QD.items()},
-        "lit_dmc_barrier_kcal": LIT_H3_DMC_BARRIER_KCAL,
         "records": recs,
     }
     out_path = Path(args.out_json)

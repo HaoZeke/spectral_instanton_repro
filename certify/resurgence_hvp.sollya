@@ -1,0 +1,13 @@
+/* Eckart top factor F(c) = sqrt(pi c) e^c erfc(sqrt(c)), rounded down and up to binary64.
+   Rows are "c lower upper". scripts/test_resurgence_hvp.py compares them with
+   the constants of crates/spectral-instanton/tests/resurgence_hvp.rs. */
+prec = 256!;
+display = decimal!;
+procedure bounds(c) {
+  var f;
+  f = sqrt(pi * c) * exp(c) * erfc(sqrt(c));
+  write(c, " ", round(f, D, RD), " ", round(f, D, RU), "\n");
+};
+bounds(2);
+bounds(12);
+quit;

@@ -1,0 +1,226 @@
+{
+  "tag": "v0.11.0",
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "measurements": [
+    {
+      "route": "cold_ln_kappa",
+      "temperature_K": 150.0,
+      "ln_kappa": 1114.3994486062973,
+      "bar": 5.238716042356049e-05,
+      "forces": 2122,
+      "hvps": 8263,
+      "evaluation_counts": {
+        "scope": "job",
+        "boundary": "potential_geometry",
+        "surface_calls": {
+          "seed": 1,
+          "optimization": 2122,
+          "rate": 0,
+          "surrogate": 0,
+          "path_preparation": 0,
+          "quadrature": 0,
+          "dynamics": 0,
+          "total": 2123
+        },
+        "operations": {
+          "seed": {
+            "energy_only": 1,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 2
+          },
+          "optimization": {
+            "energy_only": 0,
+            "energy_gradient": 2122,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 6317
+          },
+          "rate": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 1944
+          },
+          "surrogate": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 0
+          },
+          "path_preparation": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 0
+          }
+        }
+      },
+      "wall_seconds": 0.061927276
+    },
+    {
+      "route": "cold_ln_kappa",
+      "temperature_K": 150.0001722494847,
+      "ln_kappa": 1114.3970944027315,
+      "bar": 5.238713211138981e-05,
+      "forces": 2122,
+      "hvps": 8117,
+      "evaluation_counts": {
+        "scope": "job",
+        "boundary": "potential_geometry",
+        "surface_calls": {
+          "seed": 1,
+          "optimization": 2122,
+          "rate": 0,
+          "surrogate": 0,
+          "path_preparation": 0,
+          "quadrature": 0,
+          "dynamics": 0,
+          "total": 2123
+        },
+        "operations": {
+          "seed": {
+            "energy_only": 1,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 2
+          },
+          "optimization": {
+            "energy_only": 0,
+            "energy_gradient": 2122,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 6171
+          },
+          "rate": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 1944
+          },
+          "surrogate": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 0
+          },
+          "path_preparation": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 0
+          }
+        }
+      },
+      "wall_seconds": 0.02888433
+    },
+    {
+      "route": "cold_ln_kappa",
+      "temperature_K": 100.0,
+      "ln_kappa": 2150.625428806695,
+      "bar": 5.442014475092194e-05,
+      "forces": 3007,
+      "hvps": 22982,
+      "evaluation_counts": {
+        "scope": "job",
+        "boundary": "potential_geometry",
+        "surface_calls": {
+          "seed": 1,
+          "optimization": 3007,
+          "rate": 0,
+          "surrogate": 0,
+          "path_preparation": 0,
+          "quadrature": 0,
+          "dynamics": 0,
+          "total": 3008
+        },
+        "operations": {
+          "seed": {
+            "energy_only": 1,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 2
+          },
+          "optimization": {
+            "energy_only": 0,
+            "energy_gradient": 3007,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 19956
+          },
+          "rate": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 3024
+          },
+          "surrogate": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 0
+          },
+          "path_preparation": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 0
+          }
+        }
+      },
+      "wall_seconds": 0.146264031
+    },
+    {
+      "route": "cold_ln_kappa",
+      "temperature_K": 100.00011483298981,
+      "ln_kappa": 2150.6218435742653,
+      "bar": 5.44200973197427e-05,
+      "forces": 3007,
+      "hvps": 23056,
+      "evaluation_counts": {
+        "scope": "job",
+        "boundary": "potential_geometry",
+        "surface_calls": {
+          "seed": 1,
+          "optimization": 3007,
+          "rate": 0,
+          "surrogate": 0,
+          "path_preparation": 0,
+          "quadrature": 0,
+          "dynamics": 0,
+          "total": 3008
+        },
+        "operations": {
+          "seed": {
+            "energy_only": 1,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 2
+          },
+          "optimization": {
+            "energy_only": 0,
+            "energy_gradient": 3007,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 20030
+          },
+          "rate": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 3024
+          },
+          "surrogate": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 0
+          },
+          "path_preparation": {
+            "energy_only": 0,
+            "energy_gradient": 0,
+            "energy_gradient_hessian": 0,
+            "directional_jet": 0
+          }
+        }
+      },
+      "wall_seconds": 0.146020384
+    }
+  ]
+}

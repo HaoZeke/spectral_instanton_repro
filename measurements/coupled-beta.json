@@ -1,14 +1,12 @@
 {
   "tag": "v0.11.0",
-  "system": "CoupledWell",
-  "build": "Rust 1.100.1, x86_64 Linux, release, cbe-surface",
-  "machine": "Elja",
+  "compiler": "rustc 1.89.0 (29483883e 2025-08-04)",
   "measurements": [
     {
       "route": "cold_ln_kappa",
-      "temperature_K": 150,
-      "ln_kappa": 1114.3994486062973,
-      "bar": 0.00005238716042356049,
+      "temperature_K": 150.0,
+      "ln_kappa": 1114.3994486062977,
+      "bar": 5.2387160544728334e-05,
       "forces": 2122,
       "hvps": 8263,
       "evaluation_counts": {
@@ -57,15 +55,15 @@
           }
         }
       },
-      "wall_seconds": 0.045289972
+      "wall_seconds": 0.040267199
     },
     {
       "route": "cold_ln_kappa",
       "temperature_K": 150.0001722494847,
-      "ln_kappa": 1114.3970944027315,
-      "bar": 0.00005238713211138981,
+      "ln_kappa": 1114.3970944337464,
+      "bar": 5.2387132045279514e-05,
       "forces": 2122,
-      "hvps": 8117,
+      "hvps": 8263,
       "evaluation_counts": {
         "scope": "job",
         "boundary": "potential_geometry",
@@ -90,7 +88,7 @@
             "energy_only": 0,
             "energy_gradient": 2122,
             "energy_gradient_hessian": 0,
-            "directional_jet": 6171
+            "directional_jet": 6317
           },
           "rate": {
             "energy_only": 0,
@@ -112,13 +110,13 @@
           }
         }
       },
-      "wall_seconds": 0.028329472
+      "wall_seconds": 0.028270648
     },
     {
       "route": "cold_ln_kappa",
-      "temperature_K": 100,
+      "temperature_K": 100.0,
       "ln_kappa": 2150.625428806695,
-      "bar": 0.00005442014475092194,
+      "bar": 5.442014542884887e-05,
       "forces": 3007,
       "hvps": 22982,
       "evaluation_counts": {
@@ -167,13 +165,13 @@
           }
         }
       },
-      "wall_seconds": 0.142081732
+      "wall_seconds": 0.139731084
     },
     {
       "route": "cold_ln_kappa",
       "temperature_K": 100.00011483298981,
-      "ln_kappa": 2150.6218435742653,
-      "bar": 0.0000544200973197427,
+      "ln_kappa": 2150.621843574265,
+      "bar": 5.442009855104212e-05,
       "forces": 3007,
       "hvps": 23056,
       "evaluation_counts": {
@@ -222,7 +220,7 @@
           }
         }
       },
-      "wall_seconds": 0.141954414
+      "wall_seconds": 0.138818836
     }
   ]
 }

@@ -224,7 +224,8 @@ rule call_switches:
 rule coupled:
     """Compare the archived well at nominal temperature and matched inverse temperature."""
     input:
-        "workflow/coupled.py", "workflow/audit.py", "measurements/coupled-beta.json"
+        "workflow/coupled.py", "workflow/audit.py", "measurements/coupled-beta.json",
+        "measurements/coupled-beta-1.100.1.json"
     output:
         PRODUCTS["coupled"]
     shell:
@@ -242,6 +243,22 @@ rule coupled_solver:
     threads: 4
     shell:
         "CARGO_BUILD_JOBS={threads} " + PY + "{input[0]:q} {output:q}"
+
+
+rule coupled_control:
+    """Repeat the equal-beta comparison with the second compiler."""
+    input:
+        "workflow/coupled.py", "workflow/compiled.py", "workflow/software.py",
+        "workflow/audit.py", "measurements/coupled-beta-1.100.1.json",
+        "config/software.sha256", SOFTWARE_FILES
+    output:
+        "results/fresh/coupled-beta-1.100.1.json"
+    threads: 4
+    params:
+        version=os.environ.get("SPECTRAL_CONTROL_TOOLCHAIN", "1.100.1")
+    shell:
+        "RUSTUP_TOOLCHAIN={params.version:q} CARGO_BUILD_JOBS={threads} " +
+        PY + "{input[0]:q} {output:q} control"
 
 
 rule jet_rings:

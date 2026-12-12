@@ -182,3 +182,13 @@ rule joint:
         PRODUCTS["joint"]
     shell:
         PY + "{input[0]:q}"
+
+
+rule illustrate:
+    input:
+        "scripts/illustrate.py", "results/csv/eckart-joint.csv",
+        "results/checks/worked-eckart.json", COMMON
+    output:
+        PRODUCTS["intro"]
+    shell:
+        PY + "{input[0]:q}"

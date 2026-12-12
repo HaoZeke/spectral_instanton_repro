@@ -181,9 +181,9 @@ def fig_worked():
     k_label = 0.5 * (k_meet + ks[i + 1])
     label_end(ax, k_label, guide(k_label), r"$e^{-2\eta K}$", INK, dx=-3, dy=-4,
               ha="right", va="top")
-    label_end(ax, ks[i - 2], err_de[i - 2], r"$M=2K$ nodes", TEAL, dx=-5, dy=-7,
+    label_end(ax, ks[i - 2], err_de[i - 2], r"$M=2K$", TEAL, dx=-5, dy=-7,
               ha="right")
-    label_end(ax, ks[i - 1], err_al[i - 1], r"$M=K$ nodes", CORAL, dx=4, dy=5, ha="left")
+    label_end(ax, ks[i - 1], err_al[i - 1], r"$M=K$", CORAL, dx=4, dy=5, ha="left")
     tol_line(ax, tol, side="right")
     ax.set_xlabel(r"cosines $K$")
     ax.set_ylabel(r"$|\Delta\ln\kappa|$")

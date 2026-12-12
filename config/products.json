@@ -100,5 +100,9 @@
     "results/csv/eckart-joint.csv",
     "results/checks/joint.json",
     "results/joint.tex"
+  ],
+  "intro": [
+    "results/figures/fig-orbit.pdf",
+    "results/figures/fig-joint.pdf"
   ]
 }

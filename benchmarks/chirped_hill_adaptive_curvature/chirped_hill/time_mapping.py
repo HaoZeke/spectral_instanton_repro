@@ -104,6 +104,12 @@ class TimeMapping:
     def inverse_tau(self, tau_target: np.ndarray | float, tol: float = 1.0e-14) -> np.ndarray | float:
         """Invert tau(u) = tau_target via safeguarded Newton iteration."""
         targets = np.atleast_1d(np.asarray(tau_target, dtype=np.float64))
+        slack = tol * max(1.0, self.tau_max)
+        if np.any(targets < -slack) or np.any(targets > self.tau_max + slack):
+            raise RefusalError(
+                RefusalReason.INVALID_TIME_MAPPING,
+                "tau inversion target lies outside the mapping range.",
+            )
         u_lo = np.zeros_like(targets)
         u_hi = np.full_like(targets, self.u_max)
         u = np.clip(targets * (self.u_max / self.tau_max), 0.0, self.u_max)
@@ -115,10 +121,21 @@ class TimeMapping:
             u_lo = np.where(f < 0.0, np.maximum(u_lo, u), u_lo)
             u_hi = np.where(f > 0.0, np.minimum(u_hi, u), u_hi)
             df = np.asarray(self.jacobian(u))
+            if not np.all(np.isfinite(df)) or np.any(df <= 0.0):
+                raise RefusalError(
+                    RefusalReason.INVALID_TIME_MAPPING,
+                    "Jacobian vanished or went nonpositive during tau inversion.",
+                )
             u_new = u - f / df
             outside = (u_new <= u_lo) | (u_new >= u_hi)
             u = np.where(outside, 0.5 * (u_lo + u_hi), u_new)
 
+        f = np.asarray(self.tau(u)) - targets
+        if np.max(np.abs(f)) > slack:
+            raise RefusalError(
+                RefusalReason.INVALID_TIME_MAPPING,
+                "tau(u) inversion did not converge within 40 iterations.",
+            )
         return float(u[0]) if np.ndim(tau_target) == 0 else u
 
     @classmethod

@@ -780,7 +780,7 @@ def run_full_benchmark_suite(output_json: Path | None = None) -> dict:
             cosine_zero_modes=prob.config.cosine_zero_modes,
             sine_zero_modes=prob.config.sine_zero_modes,
             periodic_zero_modes=prob.config.periodic_zero_modes,
-            n_segments=96,
+            n_segments=1024,
         )
         ln_ode_true = float(ode_ref["ln_abs_det_ratio"])
 
@@ -858,8 +858,16 @@ def run_full_benchmark_suite(output_json: Path | None = None) -> dict:
                     "forces_adaptive": res_adapt.force_evaluations,
                     "forces_minimal_colloc": minimal_colloc_forces,
                     "forces_dealiased_full": res_full.force_evaluations,
-                    "speedup_vs_minimal_colloc": minimal_colloc_forces / res_adapt.force_evaluations,
-                    "speedup_vs_dealiased_full": res_full.force_evaluations / res_adapt.force_evaluations,
+                    "speedup_vs_minimal_colloc": (
+                        minimal_colloc_forces / res_adapt.force_evaluations
+                        if res_adapt.force_evaluations
+                        else float("inf")
+                    ),
+                    "speedup_vs_dealiased_full": (
+                        res_full.force_evaluations / res_adapt.force_evaluations
+                        if res_adapt.force_evaluations
+                        else float("inf")
+                    ),
                     "num_panels": res_adapt.num_panels,
                     "num_kink_panels": res_adapt.num_kink_panels,
                     "n_modes_used": res_adapt.n_modes_used,
@@ -881,7 +889,12 @@ def run_full_benchmark_suite(output_json: Path | None = None) -> dict:
     refusals = run_refusal_benchmark_suite()
     summary = {"benchmarks": rows, "refusal_suite": refusals}
     if output_json is not None:
-        output_json.write_text(json.dumps(summary, indent=2))
+        def _json_default(obj):
+            if isinstance(obj, np.generic):
+                return obj.item()
+            raise TypeError("Object of type %s is not JSON serializable" % type(obj).__name__)
+
+        output_json.write_text(json.dumps(summary, indent=2, default=_json_default))
     return summary
 
 

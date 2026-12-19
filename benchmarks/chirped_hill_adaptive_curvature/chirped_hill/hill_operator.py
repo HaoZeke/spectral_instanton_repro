@@ -141,6 +141,8 @@ def _assemble_potential_block(phi: np.ndarray, w_tau: np.ndarray, h_grid: np.nda
     """Assemble symmetric block matrix V_{kl, ab} = int w_tau(u) phi_k(u) phi_l(u) H_{ab}(u)."""
     _, m_basis = phi.shape
     d = h_grid.shape[1]
+    if np.any(w_tau < 0.0):
+        raise ValueError("Negative quadrature weight; Jacobian or panel orientation is invalid.")
     w_sqrt = np.sqrt(w_tau)[:, None]
     b_mat = w_sqrt * phi
     v_4d = np.einsum("qk,qab,ql->kalb", b_mat, h_grid, b_mat, optimize=True)
@@ -320,6 +322,10 @@ def analyze_hill_sector(
 
     # Orthonormalize wrt physical L^2(dtau) mass matrix M = m_scalar (x) I_d
     eig_ms, u_ms = scipy.linalg.eigh(m_scalar)
+    if eig_ms.size == 0 or float(eig_ms[0]) <= 1.0e-14 * max(1.0, float(eig_ms[-1])):
+        raise ValueError(
+            "L2 mass matrix is indefinite at working precision; refusing instead of emitting NaN."
+        )
     inv_sqrt_ms = (u_ms * (1.0 / np.sqrt(eig_ms))[None, :]) @ u_ms.T
 
     # Exact Kronecker eigendecomposition of L_ref = k_tilde (x) I_d + I_M (x) H_ref (no (M*d)^3 eigh!)
@@ -330,6 +336,10 @@ def analyze_hill_sector(
     eig_h0, u_h0 = scipy.linalg.eigh(h_ref_sym)
     eig_ref_grid = eig_kt[:, None] + eig_h0[None, :]  # (M_basis, d)
     eig_ref = np.sort(eig_ref_grid.ravel())
+    if np.any(eig_ref <= 0.0):
+        raise ValueError(
+            "Discrete reference operator has a non-positive eigenvalue; log det is undefined."
+        )
 
     h_hat_q, emaj_q = reconstructor.evaluate_grid(quad.u)
     v_hat = _assemble_potential_block(phi, quad.w_tau, h_hat_q)
@@ -352,15 +362,39 @@ def analyze_hill_sector(
 
     # Identify exact/approximate zero modes to deflate (sorted by |lambda_i|)
     n_tot = eig_hat.shape[0]
+    unresolved_zero = False
     if deflate_zero_modes > 0:
-        abs_order = np.argsort(np.abs(eig_hat))
-        zero_idx = np.sort(abs_order[:deflate_zero_modes])
-        keep_mask = np.ones(n_tot, dtype=bool)
-        keep_mask[zero_idx] = False
-        kept_eigs = eig_hat[keep_mask]
-        kept_vecs = vec_hat[:, keep_mask]
-        zero_vecs = vec_hat[:, zero_idx]
-        zero_eigs = eig_hat[zero_idx]
+        abs_e = np.abs(eig_hat)
+        scale = float(np.median(abs_e)) + 1.0e-30
+        # Negative eigenvalues are not gauge zeros unless they are roundoff.
+        eligible = np.flatnonzero((eig_hat >= 0.0) | (abs_e <= 1.0e-8 * scale))
+        el_order = eligible[np.argsort(abs_e[eligible])] if eligible.size else eligible
+        if el_order.size < deflate_zero_modes:
+            unresolved_zero = True
+        else:
+            chosen = el_order[:deflate_zero_modes]
+            chosen_max = float(np.max(abs_e[chosen]))
+            rest_mask = np.ones(n_tot, dtype=bool)
+            rest_mask[chosen] = False
+            next_abs = float(np.min(abs_e[rest_mask])) if np.any(rest_mask) else float("inf")
+            separated = next_abs > 1.0e4 * max(chosen_max, 1.0e-300)
+            small = chosen_max <= 1.0e-4 * scale
+            if not (separated and small):
+                unresolved_zero = True
+            else:
+                zero_idx = np.sort(chosen)
+                keep_mask = np.ones(n_tot, dtype=bool)
+                keep_mask[zero_idx] = False
+                kept_eigs = eig_hat[keep_mask]
+                kept_vecs = vec_hat[:, keep_mask]
+                zero_vecs = vec_hat[:, zero_idx]
+                zero_eigs = eig_hat[zero_idx]
+        if unresolved_zero:
+            kept_eigs = eig_hat
+            kept_vecs = vec_hat
+            zero_vecs = np.zeros((n_tot, 0), dtype=np.float64)
+            zero_eigs = np.zeros(0, dtype=np.float64)
+            deflate_zero_modes = 0
     else:
         kept_eigs = eig_hat
         kept_vecs = vec_hat
@@ -391,36 +425,27 @@ def analyze_hill_sector(
     integrand_rho1 = quad.w_tau * np.einsum("qab,qba->q", g_diag_q, emaj_q, optimize=True)
     rho_1 = float(np.sum(integrand_rho1))
 
-    # Tighter relative operator-norm bound rho_2 = || |L_hat'|^{-1/2} V(E_maj) |L_hat'|^{-1/2} ||_2 <= rho_1
-    # Matrix-free quadrature-space action avoids O((M*d)^3) dense matrix products!
-    if rho_1 < 0.02:
-        rho_2 = rho_1
+    # Relative operator-norm bound rho_2 = || |L_hat'|^{-1/2} V(E_maj) |L_hat'|^{-1/2} ||_2.
+    # Large sectors keep rho_1: a loose Lanczos estimate of that norm can undershoot.
+    if unresolved_zero or not np.isfinite(rho_1):
+        # A non-finite trace, or an unresolved gauge zero, must not be fed to eigh.
+        rho_2 = 1.0
+    elif rho_1 < -1.0e-10:
+        rho_2 = 1.0
+    elif rho_1 < 0.02:
+        rho_2 = max(0.0, rho_1)
     else:
         n_kept = kept_eigs.shape[0]
         scaled_vecs = kept_vecs * (1.0 / np.sqrt(abs_kept))[None, :]
 
-        def _rmaj_matvec(x_vec: np.ndarray) -> np.ndarray:
-            y_md = (scaled_vecs @ x_vec).reshape(m_basis, d)
-            u_qd = phi_orth @ y_md
-            w_qd = quad.w_tau[:, None] * np.einsum("qab,qb->qa", emaj_q, u_qd, optimize=True)
-            z_md = (phi_orth.T @ w_qd).ravel()
-            return scaled_vecs.T @ z_md
-
         if n_kept <= 32:
             v_emaj = _assemble_potential_block(phi_orth, quad.w_tau, emaj_q)
             r_maj = 0.5 * (scaled_vecs.T @ v_emaj @ scaled_vecs + (scaled_vecs.T @ v_emaj @ scaled_vecs).T)
-            top_eig = float(scipy.linalg.eigvalsh(r_maj, subset_by_index=[n_kept - 1, n_kept - 1])[0])
+            top_eig = float(np.max(np.abs(scipy.linalg.eigvalsh(r_maj))))
         else:
-            from scipy.sparse.linalg import LinearOperator, eigsh
-
-            lin_op = LinearOperator((n_kept, n_kept), matvec=_rmaj_matvec, dtype=np.float64)
-            v0 = np.ones(n_kept, dtype=np.float64) / np.sqrt(n_kept)
-            vals_lanczos = eigsh(
-                lin_op, k=1, which="LA", tol=1.0e-3, maxiter=60, v0=v0, return_eigenvectors=False
-            )
-            # Multiply by 1.002 safety margin for 1e-3 Lanczos stopping tolerance
-            top_eig = 1.002 * float(vals_lanczos[0])
-        rho_2 = float(min(rho_1, max(0.0, top_eig)))
+            # which="LA" at tol=1e-3 can undershoot the norm. rho_1 remains a PSD upper bound.
+            top_eig = rho_1
+        rho_2 = float(max(0.0, top_eig))
 
     # Panel refinement indicators (either Green's-function weighted or uniform unweighted baseline)
     n_panels = len(reconstructor.panels)
@@ -457,6 +482,10 @@ def analyze_hill_sector(
                     rot_weight = (2.0 * b_norm_ub / (gap * gap)) * quad.w_tau * quad_emaj1
                     for p_idx in range(n_panels):
                         panel_contribs[p_idx] += float(np.sum(rot_weight[quad.panel_ids == p_idx]))
+
+    if unresolved_zero:
+        zero_rot_bound = float("inf")
+        rho_2 = max(rho_2, 1.0)
 
     # Continuum Green's-function trace tail correction & Carleman-Fredholm det_2 Hilbert-Schmidt bound
     # Anisotropic d x d Green's-function tail diagonal in H_ref eigenbasis u_h0:
@@ -532,8 +561,13 @@ def analyze_hill_sector(
         sector=sector,
     )
     trace_tail_corr = tr_cont - tr_tn
-    tail_hs_sq = max(0.0, hs_cont_sq - hs_tn_sq)
-    tail_hs_norm = float(np.sqrt(tail_hs_sq))
+    tail_gap = hs_cont_sq - hs_tn_sq
+    if tail_gap < -1.0e-8 * max(1.0, hs_cont_sq):
+        tail_hs_sq = float("inf")
+        tail_hs_norm = float("inf")
+    else:
+        tail_hs_sq = max(0.0, tail_gap)
+        tail_hs_norm = float(np.sqrt(tail_hs_sq))
 
     eigs_i_plus_tn, vecs_i_plus_tn = scipy.linalg.eigh(np.eye(n_tot) + t_n)
     if deflate_zero_modes > 0:

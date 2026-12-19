@@ -97,6 +97,10 @@ class FiniteDifferenceHVP:
         self.hvp_calls += 1
 
         hv_unit = (-g_p2 + 8.0 * g_p1 - 8.0 * g_m1 + g_m2) / (12.0 * h)
+        g_scale = max(float(np.linalg.norm(g)) for g in (g_p2, g_p1, g_m1, g_m2))
+        # Stencil l1 coefficient is (1+8+8+1)/12 = 1.5.
+        roundoff = 1.5 * float(np.finfo(np.float64).eps) * max(1.0, g_scale) / h
+        self._grad_roundoff = max(getattr(self, "_grad_roundoff", 0.0), roundoff)
         return norm_v * hv_unit
 
     def full_hessian(self, q: np.ndarray) -> tuple[np.ndarray, float, float]:
@@ -104,6 +108,7 @@ class FiniteDifferenceHVP:
         d = self.oracle.dim
         raw = np.empty((d, d), dtype=np.float64)
         eye = np.eye(d, dtype=np.float64)
+        self._grad_roundoff = 0.0
         for j in range(d):
             raw[:, j] = self.hvp(q, eye[:, j])
 
@@ -119,7 +124,7 @@ class FiniteDifferenceHVP:
         # Truncation remainder of (-g(2h)+8g(h)-8g(-h)+g(-2h))/(12h) is (h^4 / 30) d^5 g / dq^5
         # plus roundoff amplification ~ (18/12) * eps_mach * ||g|| / h.
         trunc = (self.step_size**4 / 30.0) * self.sixth_deriv_bound * np.sqrt(d)
-        roundoff = 2.0 * np.finfo(np.float64).eps * max(1.0, float(np.linalg.norm(hess, ord=2))) / self.step_size
+        roundoff = float(self._grad_roundoff)
         fd_bound = float(max(sym_defect, trunc + roundoff))
         return hess, sym_defect, fd_bound
 
